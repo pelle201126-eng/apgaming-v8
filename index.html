@@ -1,0 +1,2792 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>PC Flip Manager</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--bg:#f4f6f9;--bg2:#ffffff;--bg3:#f0f2f5;--border:#e2e6ea;--muted:#9ca3af;--text:#111827;--text-dim:#6b7280;--accent:#2563eb;--accent-bg:rgba(37,99,235,.08);--green:#16a34a;--green-bg:rgba(22,163,74,.08);--red:#dc2626;--red-bg:rgba(220,38,38,.08);--yellow:#d97706;--yellow-bg:rgba(217,119,6,.08);--radius:10px;--shadow:0 1px 4px rgba(0,0,0,.07),0 4px 16px rgba(0,0,0,.05);--font-head:'Space Grotesk',system-ui,sans-serif;--font-body:'Inter',system-ui,sans-serif;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1117;--bg2:#171b26;--bg3:#1e2335;--border:#2a2f45;--muted:#6b7280;--text:#e2e8f0;--text-dim:#94a3b8;--accent:#3b82f6;--accent-bg:rgba(59,130,246,.12);--green:#22c55e;--green-bg:rgba(34,197,94,.12);--red:#ef4444;--red-bg:rgba(239,68,68,.12);--yellow:#f59e0b;--yellow-bg:rgba(245,158,11,.12);--shadow:0 4px 24px rgba(0,0,0,.4);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1117;--bg2:#171b26;--bg3:#1e2335;--border:#2a2f45;--muted:#6b7280;--text:#e2e8f0;--text-dim:#94a3b8;--accent:#3b82f6;--accent-bg:rgba(59,130,246,.12);--green:#22c55e;--green-bg:rgba(34,197,94,.12);--red:#ef4444;--red-bg:rgba(239,68,68,.12);--yellow:#f59e0b;--yellow-bg:rgba(245,158,11,.12);--shadow:0 4px 24px rgba(0,0,0,.4);color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:var(--font-body);font-size:14px;color:var(--text);background:var(--bg)}
+#app{display:flex;height:100%;min-height:100%}
+#sidebar{width:224px;min-width:224px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;z-index:10}
+.sidebar-logo{padding:18px 20px 12px;border-bottom:1px solid var(--border)}
+.sidebar-logo h1{font-family:var(--font-head);font-size:15px;font-weight:700;line-height:1.2}
+.sidebar-logo h1 span{color:var(--accent)}
+.sidebar-logo p{font-size:11px;color:var(--text-dim);margin-top:2px}
+.sidebar-user{padding:10px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.user-select{background:var(--bg3);border:1px solid var(--border);color:var(--text);font-size:12px;padding:4px 8px;border-radius:6px;width:100%;cursor:pointer;font-family:var(--font-body)}
+nav{flex:1;padding:8px 0}
+.nav-section{padding:10px 16px 4px;font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 16px;font-size:13px;font-weight:500;color:var(--text-dim);cursor:pointer;transition:background .15s,color .15s;border-left:3px solid transparent;user-select:none}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:var(--accent-bg);color:var(--accent);border-left-color:var(--accent)}
+.nav-item .nav-icon{font-size:15px;min-width:20px;text-align:center}
+.nav-badge{margin-left:auto;background:var(--accent);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px}
+.sidebar-footer{padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:6px;flex-wrap:wrap}
+.sidebar-footer button{flex:1;font-size:11px;padding:6px 4px;border-radius:6px;border:1px solid var(--border);background:var(--bg3);color:var(--text-dim);cursor:pointer;transition:background .15s,color .15s;font-family:var(--font-body)}
+.sidebar-footer button:hover{background:var(--border);color:var(--text)}
+#main{flex:1;min-width:0;display:flex;flex-direction:column;overflow-y:auto}
+.page{display:none;padding:28px 32px;padding-left:max(32px,env(safe-area-inset-left,0px));padding-right:max(32px,env(safe-area-inset-right,0px))}
+.page.active{display:block}
+.page-header{margin-bottom:24px}
+.page-header h2{font-family:var(--font-head);font-size:22px;font-weight:700}
+.page-header p{font-size:13px;color:var(--text-dim);margin-top:4px}
+.page-header-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-bottom:24px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px}
+.stat-card .label{font-size:10px;font-weight:600;color:var(--text-dim);text-transform:uppercase;letter-spacing:.07em;margin-bottom:7px}
+.stat-card .value{font-family:var(--font-head);font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.stat-card .sub{font-size:11px;color:var(--text-dim);margin-top:4px}
+.stat-card.green .value{color:var(--green)}
+.stat-card.red .value{color:var(--red)}
+.stat-card.accent .value{color:var(--accent)}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.card-header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--border);gap:12px}
+.card-header h3{font-family:var(--font-head);font-size:14px;font-weight:600}
+.card-body{padding:20px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:opacity .15s,background .15s;white-space:nowrap;font-family:var(--font-body)}
+.btn:hover{opacity:.85}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-secondary{background:var(--bg3);border:1px solid var(--border);color:var(--text)}
+.btn-danger{background:var(--red-bg);border:1px solid var(--red);color:var(--red)}
+.btn-success{background:var(--green-bg);border:1px solid var(--green);color:var(--green)}
+.btn-sm{padding:5px 10px;font-size:12px;border-radius:6px}
+.btn-xs{padding:3px 8px;font-size:11px;border-radius:5px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:9px 14px;font-size:11px;font-weight:600;color:var(--text-dim);text-transform:uppercase;letter-spacing:.07em;background:var(--bg3);border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg3)}
+.td-muted{color:var(--text-dim);font-size:12px}
+.td-num{font-variant-numeric:tabular-nums}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-green{background:var(--green-bg);color:var(--green)}
+.badge-red{background:var(--red-bg);color:var(--red)}
+.badge-blue{background:var(--accent-bg);color:var(--accent)}
+.badge-yellow{background:var(--yellow-bg);color:var(--yellow)}
+.badge-gray{background:var(--bg3);color:var(--text-dim);border:1px solid var(--border)}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:100;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+.modal-overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:14px;width:100%;max-width:540px;box-shadow:var(--shadow);overflow:hidden;margin:auto}
+.modal-lg{max-width:680px}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid var(--border)}
+.modal-header h3{font-family:var(--font-head);font-size:16px;font-weight:700}
+.modal-close{background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:20px;line-height:1;padding:2px}
+.modal-close:hover{color:var(--text)}
+.modal-body{padding:22px}
+.modal-footer{padding:14px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group.full{grid-column:1/-1}
+.form-label{font-size:12px;font-weight:600;color:var(--text-dim)}
+.form-input,.form-select,.form-textarea{background:var(--bg3);border:1px solid var(--border);border-radius:7px;color:var(--text);font-family:var(--font-body);font-size:13px;padding:8px 12px;outline:none;transition:border-color .15s;width:100%}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--accent)}
+.form-textarea{min-height:68px;resize:vertical}
+.form-hint{font-size:11px;color:var(--text-dim)}
+.cost-preview{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center}
+.cost-preview .label{font-size:12px;color:var(--text-dim)}
+.cost-preview .value{font-family:var(--font-head);font-size:18px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.filter-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.search-input{background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;padding:8px 14px;outline:none;min-width:180px;flex:1;font-family:var(--font-body)}
+.search-input:focus{border-color:var(--accent)}
+.filter-select{background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;padding:8px 12px;outline:none;cursor:pointer;font-family:var(--font-body)}
+.builds-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.build-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.build-card:hover{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.build-card-header{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--bg3)}
+.build-card-header h3{font-family:var(--font-head);font-size:14px;font-weight:700;cursor:pointer}
+.build-card-header h3:hover{color:var(--accent)}
+.build-card-body{padding:13px 16px}
+.build-slots{display:flex;flex-direction:column;gap:5px}
+.build-slot{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:7px;background:var(--bg3);border:1px solid var(--border);font-size:12px;cursor:pointer;transition:border-color .15s;position:relative}
+.build-slot:hover{border-color:var(--accent)}
+.build-slot.filled:hover .slot-remove{display:flex}
+.slot-icon{font-size:13px;min-width:16px;text-align:center}
+.slot-type{color:var(--text-dim);min-width:80px;font-size:11px}
+.slot-name{flex:1;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot-cost{color:var(--text-dim);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:11px}
+.slot-remove{display:none;align-items:center;justify-content:center;margin-left:4px;color:var(--red);font-size:13px;cursor:pointer;padding:2px 4px;border-radius:4px;background:var(--red-bg)}
+.build-total{display:flex;justify-content:space-between;align-items:center;padding:9px 10px 0;margin-top:5px;border-top:1px solid var(--border)}
+.build-total .label{font-size:12px;color:var(--text-dim)}
+.build-total .amount{font-family:var(--font-head);font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.events-feed{display:flex;flex-direction:column}
+.event-item{display:flex;gap:11px;padding:9px 20px;border-bottom:1px solid var(--border);font-size:12px;align-items:flex-start}
+.event-item:last-child{border-bottom:none}
+.event-icon{font-size:13px;margin-top:1px}
+.event-text{flex:1;line-height:1.4}
+.event-time{color:var(--text-dim);white-space:nowrap;font-size:11px}
+.event-user-tag{display:inline-block;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:600;background:var(--accent-bg);color:var(--accent)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.two-col-wide{display:grid;grid-template-columns:2fr 1fr;gap:20px}
+.empty-state{text-align:center;padding:44px 24px;color:var(--text-dim)}
+.empty-state .icon{font-size:34px;margin-bottom:10px}
+.empty-state p{font-size:14px;margin-bottom:14px}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);margin-bottom:18px}
+.tab-btn{padding:8px 16px;font-size:13px;font-weight:500;color:var(--text-dim);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;transition:color .15s,border-color .15s;margin-bottom:-1px;font-family:var(--font-body)}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+#toast{position:fixed;bottom:20px;right:20px;z-index:999;display:flex;flex-direction:column;gap:7px;pointer-events:none}
+.toast-msg{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:11px 15px;font-size:13px;box-shadow:var(--shadow);display:flex;align-items:center;gap:8px;animation:slideIn .2s ease;pointer-events:auto;max-width:300px}
+.toast-msg.success{border-color:var(--green)}
+.toast-msg.error{border-color:var(--red)}
+@keyframes slideIn{from{transform:translateX(60px);opacity:0}to{transform:translateX(0);opacity:1}}
+.confirm-modal .modal{max-width:360px}
+#mobile-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--border);z-index:50;padding:5px 0 max(5px,env(safe-area-inset-bottom,0px));justify-content:space-around}
+.mobile-nav-item{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 8px;cursor:pointer;color:var(--text-dim);font-size:10px;font-weight:500;transition:color .15s}
+.mobile-nav-item.active{color:var(--accent)}
+.mobile-nav-item .icon{font-size:19px}
+.profit-pos{color:var(--green);font-weight:600}
+.profit-neg{color:var(--red);font-weight:600}
+.skick-ny{color:var(--green)}.skick-bra{color:var(--accent)}.skick-ok{color:var(--yellow)}.skick-sliten{color:var(--red)}
+/* Graph styles */
+.graph-wrap{position:relative;width:100%;background:var(--bg3);border-radius:8px;overflow:hidden}
+.graph-wrap svg{display:block;width:100%;height:220px}
+.graph-tooltip{position:absolute;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:12px;pointer-events:none;white-space:nowrap;box-shadow:var(--shadow);z-index:10;display:none}
+.graph-tooltip strong{display:block;font-size:13px;font-family:var(--font-head);color:var(--accent);margin-bottom:2px}
+.time-filter{display:flex;gap:4px;flex-wrap:wrap}
+.time-btn{padding:4px 10px;font-size:11px;font-weight:600;border-radius:5px;border:1px solid var(--border);background:var(--bg3);color:var(--text-dim);cursor:pointer;transition:all .15s;font-family:var(--font-body)}
+.time-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+/* Settings page */
+.user-list-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);margin-bottom:8px}
+.user-list-item .user-name{flex:1;font-weight:600;font-size:13px}
+.user-list-item .user-stats{font-size:11px;color:var(--text-dim)}
+/* Add slot button */
+.add-slot-btn{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:7px;background:transparent;border:1px dashed var(--border);font-size:12px;color:var(--text-dim);cursor:pointer;transition:border-color .15s,color .15s;width:100%;font-family:var(--font-body)}
+.add-slot-btn:hover{border-color:var(--accent);color:var(--accent)}
+/* Kombo styles */
+.combo-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600;background:var(--yellow-bg);color:var(--yellow);border:1px solid var(--yellow)}
+.combo-item-row{display:grid;grid-template-columns:1fr 1fr 80px 90px 90px 32px;gap:8px;align-items:center;margin-bottom:8px}
+.combo-item-row input,
+.combo-item-row select{padding:6px 8px;font-size:12px}
+.combo-items-wrap{max-height:340px;overflow-y:auto;padding-right:4px}
+.btn-purple{background:rgba(139,92,246,.1);border:1px solid #8b5cf6;color:#8b5cf6}
+.combo-detail-item{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;border-radius:7px;background:var(--bg3);border:1px solid var(--border);font-size:13px;margin-bottom:5px}
+.combo-slot{background:var(--yellow-bg)!important;border-color:var(--yellow)!important}
+@media(max-width:768px){
+  #sidebar{display:none}
+  #mobile-nav{display:flex}
+  /* På mobil: låt body scrolla (inte #main) för bättre iOS-stöd */
+  html,body{height:auto;min-height:100%;overflow-y:auto}
+  #app{height:auto;min-height:100vh;flex-direction:column}
+  #main{overflow-y:visible;flex:1}
+  .page{padding:16px 14px 96px;padding-top:16px}
+  .form-grid{grid-template-columns:1fr}
+  .two-col,.two-col-wide{grid-template-columns:1fr}
+  .stat-grid{grid-template-columns:1fr 1fr}
+  .builds-grid{grid-template-columns:1fr}
+  /* Ekonomi tre-kolumner → en kolumn på mobil */
+  #three-stats-grid{grid-template-columns:1fr!important}
+  /* Ekonomi graf responsiv */
+  .graph-wrap svg{height:160px}
+  /* Tabeller scrollar horisontellt */
+  .table-wrap{-webkit-overflow-scrolling:touch}
+}
+/* ===== LOGIN SCREEN ===== */
+#login-screen{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px}
+#login-screen.hidden{display:none}
+.login-box{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:40px;width:100%;max-width:380px;box-shadow:var(--shadow)}
+.login-logo{text-align:center;margin-bottom:28px}
+.login-logo h1{font-family:var(--font-head);font-size:22px;font-weight:700;margin-bottom:4px}
+.login-logo h1 span{color:var(--accent)}
+.login-logo p{font-size:13px;color:var(--text-dim)}
+.login-form{display:flex;flex-direction:column;gap:14px}
+.login-err{background:var(--red-bg);border:1px solid var(--red);color:var(--red);border-radius:8px;padding:10px 14px;font-size:13px;display:none}
+.login-err.show{display:block}
+.login-btn{width:100%;padding:11px;font-size:14px;font-weight:600;background:var(--accent);color:#fff;border:none;border-radius:8px;cursor:pointer;font-family:var(--font-body);transition:opacity .15s}
+.login-btn:hover{opacity:.88}
+.login-btn:disabled{opacity:.5;cursor:not-allowed}
+.login-sup-info{margin-top:20px;padding:14px;background:var(--bg3);border-radius:8px;border:1px solid var(--border);font-size:12px;color:var(--text-dim)}
+.login-sup-info strong{display:block;margin-bottom:4px;color:var(--text)}
+/* ===== MIGRATE BANNER ===== */
+#migrate-banner{background:var(--yellow-bg);border:1px solid var(--yellow);border-radius:10px;padding:14px 18px;margin-bottom:20px;display:none;align-items:center;gap:14px;flex-wrap:wrap}
+#migrate-banner.show{display:flex}
+#migrate-banner p{flex:1;font-size:13px;color:var(--text)}
+/* ===== SYNC INDICATOR ===== */
+#sync-dot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block;margin-right:4px;transition:background .3s}
+#sync-dot.syncing{background:var(--yellow);animation:pulse .8s infinite}
+#sync-dot.error{background:var(--red)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+#sync-status{font-size:11px;color:var(--text-dim);display:flex;align-items:center;padding:8px 16px;border-top:1px solid var(--border)}
+</style>
+
+<!-- ===== LOGIN SCREEN ===== -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <h1>PC Flip <span>Manager</span></h1>
+      <p>Logga in för att fortsätta</p>
+    </div>
+    <div class="login-err" id="login-err"></div>
+    <div class="login-form">
+      <div class="form-group">
+        <label class="form-label">Användarnamn</label>
+        <input class="form-input" type="text" id="login-username" placeholder="ditt användarnamn" autocomplete="username" autocapitalize="off">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Lösenord</label>
+        <input class="form-input" type="password" id="login-password" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <button class="login-btn" id="login-btn" onclick="doLogin()">Logga in</button>
+    </div>
+    <div class="login-sup-info" id="login-sup-status">
+      <strong>⚙️ Supabase ej konfigurerat</strong>
+      Fyll i SUPABASE_URL och SUPABASE_ANON_KEY i koden för att aktivera inloggning och delad data.
+    </div>
+  </div>
+</div>
+
+<div id="app" style="display:none">
+<aside id="sidebar">
+  <div class="sidebar-logo"><h1>PC Flip <span>Manager</span></h1><p>Lagerhantering & ekonomi</p></div>
+  <div class="sidebar-user">
+    <span style="font-size:11px;color:var(--text-dim)">Användare:</span>
+    <select class="user-select" id="currentUser" onchange="setUser(this.value)"></select>
+  </div>
+  <nav>
+    <div class="nav-section">Översikt</div>
+    <div class="nav-item active" onclick="showPage('dashboard')" id="nav-dashboard"><span class="nav-icon">📊</span>Dashboard</div>
+    <div class="nav-section">Lager & Byggen</div>
+    <div class="nav-item" onclick="showPage('lager')" id="nav-lager"><span class="nav-icon">📦</span>Lager<span class="nav-badge" id="nav-lager-badge">0</span></div>
+    <div class="nav-item" onclick="showPage('byggen')" id="nav-byggen"><span class="nav-icon">🖥️</span>Datorbyggen<span class="nav-badge" id="nav-byggen-badge">0</span></div>
+    <div class="nav-section">Affärer</div>
+    <div class="nav-item" onclick="showPage('forsaljning')" id="nav-forsaljning"><span class="nav-icon">💸</span>Sålda datorer</div>
+    <div class="nav-item" onclick="showPage('sold-parts')" id="nav-sold-parts"><span class="nav-icon">🔩</span>Sålda delar</div>
+    <div class="nav-item" onclick="showPage('ekonomi')" id="nav-ekonomi"><span class="nav-icon">📈</span>Ekonomi & Statistik</div>
+    <div class="nav-section">System</div>
+    <div class="nav-item" onclick="showPage('installningar')" id="nav-installningar"><span class="nav-icon">⚙️</span>Inställningar</div>
+  </nav>
+  <div class="sidebar-footer">
+    <button onclick="exportData()">⬇ Exportera</button>
+    <button onclick="document.getElementById('importFile').click()">⬆ Importera</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+    <button onclick="doLogout()" id="logout-btn" style="display:none;width:100%;margin-top:4px">🚪 Logga ut</button>
+  </div>
+  <div id="sync-status"><span id="sync-dot"></span><span id="sync-text">Lokalt läge</span></div>
+</aside>
+
+<main id="main">
+
+<!-- MIGRATE BANNER -->
+<div id="migrate-banner">
+  <span style="font-size:20px">📦</span>
+  <p><strong>Lokal data hittad!</strong> Du har data i den här webbläsaren som inte är synkad till Supabase. Vill du importera den?</p>
+  <button class="btn btn-primary btn-sm" onclick="migrateLocalToSupabase()">Importera till Supabase</button>
+  <button class="btn btn-secondary btn-sm" onclick="dismissMigrate()">Ignorera</button>
+</div>
+
+<!-- DASHBOARD -->
+<section class="page active" id="page-dashboard">
+  <div class="page-header"><h2>Dashboard</h2><p id="dashboard-date"></p></div>
+  <div class="stat-grid" id="stat-grid"></div>
+  <div class="two-col-wide" style="gap:20px">
+    <div class="card"><div class="card-header"><h3>Senaste händelserna</h3></div><div id="events-feed" class="events-feed"></div></div>
+    <div class="card"><div class="card-header"><h3>Aktiva byggen</h3></div><div id="dashboard-builds"></div></div>
+  </div>
+</section>
+
+<!-- LAGER -->
+<section class="page" id="page-lager">
+  <div class="page-header-row page-header">
+    <div><h2>Lager</h2><p>Delar tillgängliga i lagret</p></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-purple" onclick="openComboModal()">📦 Skapa kombo</button>
+      <button class="btn btn-primary" onclick="openAddPartModal()">➕ Lägg till del</button>
+    </div>
+  </div>
+  <div class="filter-bar">
+    <input class="search-input" type="search" placeholder="🔍 Sök..." id="lager-search" oninput="renderLager()">
+    <select class="filter-select" id="lager-type" onchange="renderLager()">
+      <option value="">Alla typer</option>
+      <option>CPU</option><option>GPU</option><option>Moderkort</option><option>RAM</option>
+      <option>SSD</option><option>HDD</option><option>Nätaggregat</option><option>Chassi</option>
+      <option>CPU-kylare</option><option>Fläktar</option><option>Övrigt</option>
+    </select>
+    <select class="filter-select" id="lager-sort" onchange="renderLager()">
+      <option value="datum">Datum ↓</option><option value="pris">Pris ↑</option>
+      <option value="pris-desc">Pris ↓</option><option value="typ">Typ</option>
+    </select>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table id="lager-table"><thead><tr><th>Typ</th><th>Namn / Märke</th><th>Skick</th><th>Total kostnad</th><th>Datum</th><th>Var köpt</th><th>Av</th><th>Åtgärder</th></tr></thead>
+      <tbody id="lager-tbody"></tbody></table>
+    </div>
+    <div id="lager-empty" class="empty-state" style="display:none"><div class="icon">📦</div><p>Inga delar i lagret</p><button class="btn btn-primary" onclick="openAddPartModal()">Lägg till del</button></div>
+  </div>
+</section>
+
+<!-- BYGGEN -->
+<section class="page" id="page-byggen">
+  <div id="builds-list-view">
+    <div class="page-header-row page-header">
+      <div><h2>Datorbyggen</h2><p>Aktiva och slutförda byggen</p></div>
+      <button class="btn btn-primary" onclick="openNewBuildModal()">➕ Nytt bygge</button>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="setBuildTab('aktiva',this)">Aktiva</button>
+      <button class="tab-btn" onclick="setBuildTab('sålda',this)">Sålda</button>
+    </div>
+    <div id="builds-grid" class="builds-grid"></div>
+    <div id="builds-empty" class="empty-state" style="display:none"><div class="icon">🖥️</div><p>Inga byggen</p><button class="btn btn-primary" onclick="openNewBuildModal()">Skapa bygge</button></div>
+  </div>
+  <div id="build-detail-view" style="display:none">
+    <div class="page-header-row page-header">
+      <div>
+        <button class="btn btn-secondary btn-sm" onclick="closeBuildDetail()" style="margin-bottom:10px">← Tillbaka</button>
+        <h2 id="detail-build-name">Bygge</h2>
+        <p id="detail-build-meta"></p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-secondary btn-sm" onclick="openEditBuildModal()">✏️ Redigera</button>
+        <button class="btn btn-primary btn-sm" onclick="openAddPartModal(true)">➕ Ny del</button>
+        <button class="btn btn-success btn-sm" id="sell-btn" onclick="openSellModal()">💸 Sälj dator</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteBuildConfirm()">🗑️ Radera</button>
+      </div>
+    </div>
+    <div class="two-col-wide">
+      <div class="card">
+        <div class="card-header"><h3>Komponenter</h3><span id="detail-part-count" style="font-size:12px;color:var(--text-dim)"></span></div>
+        <div id="detail-slots" style="padding:14px;display:flex;flex-direction:column;gap:5px"></div>
+        <div style="display:flex;justify-content:space-between;padding:12px 16px;border-top:1px solid var(--border)">
+          <span style="color:var(--text-dim);font-size:13px">Total kostnad:</span>
+          <span class="build-total" style="font-family:var(--font-head);font-size:17px;font-weight:700;font-variant-numeric:tabular-nums" id="detail-total">0 kr</span>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:16px"><div class="card-header"><h3>Bygginformation</h3></div><div class="card-body" id="detail-info"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SÅLDA DATORER -->
+<section class="page" id="page-forsaljning">
+  <div class="page-header"><h2>Sålda datorer</h2><p>Försäljningshistorik för hela datorer</p></div>
+  <div class="card">
+    <div class="table-wrap">
+      <table><thead><tr><th>Dator</th><th>Säljpris</th><th>Kostnad</th><th>Vinst</th><th>%</th><th>Plattform</th><th>Datum</th><th>Av</th><th></th></tr></thead>
+      <tbody id="sales-tbody"></tbody></table>
+    </div>
+    <div id="sales-empty" class="empty-state" style="display:none"><div class="icon">💸</div><p>Inga sålda datorer</p></div>
+  </div>
+</section>
+
+<!-- SÅLDA DELAR -->
+<section class="page" id="page-sold-parts">
+  <div class="page-header"><h2>Sålda delar</h2><p>Enskilda komponenter sålda från lagret</p></div>
+  <div class="filter-bar">
+    <input class="search-input" type="search" placeholder="🔍 Sök..." id="sp-search" oninput="renderSoldParts()">
+    <select class="filter-select" id="sp-type" onchange="renderSoldParts()">
+      <option value="">Alla typer</option>
+      <option>CPU</option><option>GPU</option><option>Moderkort</option><option>RAM</option>
+      <option>SSD</option><option>HDD</option><option>Nätaggregat</option><option>Chassi</option>
+      <option>CPU-kylare</option><option>Fläktar</option><option>Övrigt</option>
+    </select>
+    <select class="filter-select" id="sp-sort" onchange="renderSoldParts()">
+      <option value="datum">Datum ↓</option><option value="vinst-desc">Vinst ↓</option><option value="vinst">Vinst ↑</option>
+    </select>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table><thead><tr><th>Typ</th><th>Namn</th><th>Inköpskostnad</th><th>Säljpris</th><th>Vinst</th><th>%</th><th>Plattform</th><th>Datum</th><th>Av</th></tr></thead>
+      <tbody id="sp-tbody"></tbody></table>
+    </div>
+    <div id="sp-empty" class="empty-state" style="display:none"><div class="icon">🔩</div><p>Inga sålda enskilda delar</p></div>
+  </div>
+</section>
+
+<!-- EKONOMI & STATISTIK -->
+<section class="page" id="page-ekonomi">
+  <div class="page-header"><h2>Ekonomi & Statistik</h2><p>Kapitalutveckling, grafer och säsongsanalys</p></div>
+  <div class="stat-grid" id="ekon-stat-grid"></div>
+
+  <!-- Capital graph -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header">
+      <h3>Kapitalutveckling</h3>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <div class="time-filter" id="capital-time-filter"></div>
+        <div style="display:flex;gap:4px">
+          <button class="time-btn active" id="cap-kr-btn" onclick="setCapView('kr')">kr</button>
+          <button class="time-btn" id="cap-pct-btn" onclick="setCapView('pct')">%</button>
+        </div>
+      </div>
+    </div>
+    <div style="padding:16px 20px">
+      <div style="display:flex;gap:24px;margin-bottom:12px;flex-wrap:wrap">
+        <div><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em">Nuvarande kapital</div><div style="font-family:var(--font-head);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums" id="cap-current">–</div></div>
+        <div><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em">Förändring</div><div style="font-family:var(--font-head);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums" id="cap-change">–</div></div>
+        <div><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em">Högsta</div><div style="font-family:var(--font-head);font-size:16px;font-weight:600;color:var(--green);font-variant-numeric:tabular-nums" id="cap-high">–</div></div>
+        <div><div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em">Lägsta</div><div style="font-family:var(--font-head);font-size:16px;font-weight:600;color:var(--red);font-variant-numeric:tabular-nums" id="cap-low">–</div></div>
+      </div>
+      <div class="graph-wrap" id="capital-graph-wrap">
+        <svg id="capital-svg" viewBox="0 0 800 200" preserveAspectRatio="none"></svg>
+        <div class="graph-tooltip" id="capital-tooltip"></div>
+      </div>
+      <div id="capital-no-data" style="display:none;text-align:center;padding:32px;color:var(--text-dim);font-size:13px">Registrera försäljningar för att se kapitalutveckling</div>
+    </div>
+  </div>
+
+  <!-- Sales graph -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header">
+      <h3>Försäljningsgraf – datorer</h3>
+      <div class="time-filter" id="sales-time-filter"></div>
+    </div>
+    <div style="padding:16px 20px">
+      <div class="graph-wrap" id="sales-graph-wrap">
+        <svg id="sales-svg" viewBox="0 0 800 180" preserveAspectRatio="none"></svg>
+        <div class="graph-tooltip" id="sales-tooltip"></div>
+      </div>
+      <div id="sales-no-data" style="display:none;text-align:center;padding:28px;color:var(--text-dim);font-size:13px">Inga försäljningsdata i vald period</div>
+    </div>
+  </div>
+
+  <!-- Three stat sections -->
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:20px" id="three-stats-grid">
+    <div class="card"><div class="card-header"><h3>🖥️ Datorer</h3></div><div class="card-body" id="stat-datorer"></div></div>
+    <div class="card"><div class="card-header"><h3>🔩 Enskilda delar</h3></div><div class="card-body" id="stat-delar"></div></div>
+    <div class="card"><div class="card-header"><h3>📊 Totalt</h3></div><div class="card-body" id="stat-totalt"></div></div>
+  </div>
+
+  <!-- Season compare -->
+  <div class="card">
+    <div class="card-header"><h3>Säsongsanalys</h3></div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+        <div>
+          <div class="form-label" style="margin-bottom:6px">Period A</div>
+          <div style="display:flex;gap:8px">
+            <select class="form-select" id="season-a-from" style="flex:1" onchange="renderSeason()">
+              <option value="1">Januari</option><option value="2">Februari</option><option value="3">Mars</option>
+              <option value="4">April</option><option value="5">Maj</option><option value="6">Juni</option>
+              <option value="7">Juli</option><option value="8">Augusti</option><option value="9">September</option>
+              <option value="10">Oktober</option><option value="11">November</option><option value="12" selected>December</option>
+            </select>
+            <span style="align-self:center;color:var(--text-dim)">–</span>
+            <select class="form-select" id="season-a-to" style="flex:1" onchange="renderSeason()">
+              <option value="1">Januari</option><option value="2" selected>Februari</option><option value="3">Mars</option>
+              <option value="4">April</option><option value="5">Maj</option><option value="6">Juni</option>
+              <option value="7">Juli</option><option value="8">Augusti</option><option value="9">September</option>
+              <option value="10">Oktober</option><option value="11">November</option><option value="12">December</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <div class="form-label" style="margin-bottom:6px">Period B</div>
+          <div style="display:flex;gap:8px">
+            <select class="form-select" id="season-b-from" style="flex:1" onchange="renderSeason()">
+              <option value="1">Januari</option><option value="2">Februari</option><option value="3">Mars</option>
+              <option value="4">April</option><option value="5">Maj</option><option value="6" selected>Juni</option>
+              <option value="7">Juli</option><option value="8">Augusti</option><option value="9">September</option>
+              <option value="10">Oktober</option><option value="11">November</option><option value="12">December</option>
+            </select>
+            <span style="align-self:center;color:var(--text-dim)">–</span>
+            <select class="form-select" id="season-b-to" style="flex:1" onchange="renderSeason()">
+              <option value="1">Januari</option><option value="2">Februari</option><option value="3">Mars</option>
+              <option value="4">April</option><option value="5">Maj</option><option value="6">Juni</option>
+              <option value="7">Juli</option><option value="8" selected>Augusti</option><option value="9">September</option>
+              <option value="10">Oktober</option><option value="11">November</option><option value="12">December</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div id="season-result"></div>
+    </div>
+  </div>
+</section>
+
+<!-- INSTÄLLNINGAR -->
+<section class="page" id="page-installningar">
+  <div class="page-header"><h2>Inställningar</h2><p>Hantera användare och appinställningar</p></div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-header"><h3>Användare</h3><button class="btn btn-primary btn-sm" onclick="openAddUserModal()">➕ Lägg till</button></div>
+      <div class="card-body" id="user-list"></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Data</h3></div>
+      <div class="card-body">
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <button class="btn btn-secondary" onclick="exportData()">⬇️ Exportera data som JSON</button>
+          <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">⬆️ Importera data från JSON</button>
+          <button class="btn btn-danger" onclick="resetDataConfirm()">🗑️ Rensa all data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<!-- Mobile nav -->
+<div id="mobile-nav">
+  <div class="mobile-nav-item active" onclick="showPage('dashboard')" id="mnav-dashboard"><div class="icon">📊</div>Start</div>
+  <div class="mobile-nav-item" onclick="showPage('lager')" id="mnav-lager"><div class="icon">📦</div>Lager</div>
+  <div class="mobile-nav-item" onclick="showPage('byggen')" id="mnav-byggen"><div class="icon">🖥️</div>Byggen</div>
+  <div class="mobile-nav-item" onclick="showPage('ekonomi')" id="mnav-ekonomi"><div class="icon">📈</div>Ekonomi</div>
+  <div class="mobile-nav-item" onclick="showPage('installningar')" id="mnav-installningar"><div class="icon">⚙️</div>Inst.</div>
+</div>
+
+<div id="toast"></div>
+
+<!-- === MODALS === -->
+
+<!-- Add/Edit Part -->
+<div class="modal-overlay" id="part-modal">
+  <div class="modal">
+    <div class="modal-header"><h3 id="part-modal-title">Lägg till del</h3><button class="modal-close" onclick="closeModal('part-modal')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="part-id">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Komponenttyp *</label>
+          <select class="form-select" id="part-type" onchange="updateCostPreview()">
+            <option>CPU</option><option>GPU</option><option>Moderkort</option><option>RAM</option>
+            <option>SSD</option><option>HDD</option><option>Nätaggregat</option><option>Chassi</option>
+            <option>CPU-kylare</option><option>Fläktar</option><option>Övrigt</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Skick *</label>
+          <select class="form-select" id="part-skick">
+            <option value="Ny">Ny</option><option value="Bra" selected>Bra</option>
+            <option value="OK">OK</option><option value="Sliten">Sliten</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Namn / Modell *</label>
+          <input class="form-input" id="part-name" type="text" placeholder="t.ex. Ryzen 5 5600X">
+        </div>
+        <div class="form-group"><label class="form-label">Märke</label><input class="form-input" id="part-brand" type="text" placeholder="AMD, NVIDIA..."></div>
+        <div class="form-group"><label class="form-label">Var köpt</label><input class="form-input" id="part-source" type="text" placeholder="Blocket, Facebook..."></div>
+        <div class="form-group"><label class="form-label">Inköpspris (kr) *</label><input class="form-input" id="part-price" type="number" min="0" step="1" placeholder="0" oninput="updateCostPreview()"></div>
+        <div class="form-group"><label class="form-label">Frakt (kr)</label><input class="form-input" id="part-shipping" type="number" min="0" step="1" placeholder="0" oninput="updateCostPreview()"></div>
+        <div class="form-group"><label class="form-label">Köparskydd (kr)</label><input class="form-input" id="part-protection" type="number" min="0" step="1" placeholder="0" oninput="updateCostPreview()"></div>
+        <div class="form-group"><label class="form-label">Övrigt (kr)</label><input class="form-input" id="part-other" type="number" min="0" step="1" placeholder="0" oninput="updateCostPreview()"></div>
+        <div class="form-group"><label class="form-label">Inköpsdatum</label><input class="form-input" id="part-date" type="date"></div>
+        <div class="form-group full">
+          <div class="cost-preview">
+            <div><div class="label">Total inköpskostnad</div><div class="form-hint" id="cost-breakdown" style="margin-top:2px"></div></div>
+            <div class="value" id="cost-total">0 kr</div>
+          </div>
+        </div>
+        <div class="form-group full"><label class="form-label">Anteckningar</label><textarea class="form-textarea" id="part-notes" placeholder="Eventuella anteckningar..."></textarea></div>
+        <div class="form-group full" id="part-destination-group">
+          <label class="form-label">Lägg i:</label>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:5px">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px"><input type="radio" name="part-dest" value="lager" checked id="dest-lager"> Lager</label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px" id="dest-build-label">
+              <input type="radio" name="part-dest" value="build" id="dest-build"> Datorbygge:
+              <select class="form-select" id="dest-build-select" style="margin-left:4px;padding:4px 8px;font-size:12px"></select>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('part-modal')">Avbryt</button>
+      <button class="btn btn-primary" onclick="savePart()">Spara del</button>
+    </div>
+  </div>
+</div>
+
+<!-- New Build -->
+<div class="modal-overlay" id="new-build-modal">
+  <div class="modal">
+    <div class="modal-header"><h3>Nytt datorbygge</h3><button class="modal-close" onclick="closeModal('new-build-modal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Namn *</label><input class="form-input" id="build-name-input" type="text" placeholder="t.ex. Gaming PC 01"></div>
+      <div class="form-group" style="margin-top:12px"><label class="form-label">Anteckningar</label><textarea class="form-textarea" id="build-notes-input" placeholder="Mål, budget, kund..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('new-build-modal')">Avbryt</button>
+      <button class="btn btn-primary" onclick="createBuild()">Skapa bygge</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Build -->
+<div class="modal-overlay" id="edit-build-modal">
+  <div class="modal">
+    <div class="modal-header"><h3>Redigera bygge</h3><button class="modal-close" onclick="closeModal('edit-build-modal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Namn</label><input class="form-input" id="edit-build-name" type="text"></div>
+      <div class="form-group" style="margin-top:12px"><label class="form-label">Anteckningar</label><textarea class="form-textarea" id="edit-build-notes"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('edit-build-modal')">Avbryt</button>
+      <button class="btn btn-primary" onclick="saveBuildEdit()">Spara</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sell PC -->
+<div class="modal-overlay" id="sell-modal">
+  <div class="modal">
+    <div class="modal-header"><h3>Sälj: <span id="sell-build-name"></span></h3><button class="modal-close" onclick="closeModal('sell-modal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Säljpris (kr) *</label><input class="form-input" id="sell-price" type="number" min="0" step="1" placeholder="0" oninput="updateSellPreview()"></div>
+        <div class="form-group"><label class="form-label">Datum *</label><input class="form-input" id="sell-date" type="date"></div>
+        <div class="form-group"><label class="form-label">Plattform</label><input class="form-input" id="sell-platform" type="text" placeholder="Blocket, Facebook..."></div>
+        <div class="form-group"><label class="form-label">Försäljningskostnad (kr)</label><input class="form-input" id="sell-fee" type="number" min="0" step="1" placeholder="0" oninput="updateSellPreview()"></div>
+        <div class="form-group full"><label class="form-label">Frakt / övriga (kr)</label><input class="form-input" id="sell-shipping" type="number" min="0" step="1" placeholder="0" oninput="updateSellPreview()"></div>
+        <div class="form-group full">
+          <div class="cost-preview">
+            <div><div class="label">Beräknad vinst</div><div class="form-hint" id="sell-breakdown" style="margin-top:2px"></div></div>
+            <div class="value" id="sell-profit-preview" style="color:var(--green)">0 kr</div>
+          </div>
+        </div>
+        <div class="form-group full"><label class="form-label">Anteckningar</label><textarea class="form-textarea" id="sell-notes"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('sell-modal')">Avbryt</button>
+      <button class="btn btn-success" onclick="completeSale()">✅ Registrera försäljning</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sell Part from lager -->
+<div class="modal-overlay" id="sell-part-modal">
+  <div class="modal">
+    <div class="modal-header"><h3>Sälj del: <span id="sp-part-name"></span></h3><button class="modal-close" onclick="closeModal('sell-part-modal')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="sp-part-id">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Säljpris (kr) *</label><input class="form-input" id="sp-sell-price" type="number" min="0" step="1" placeholder="0" oninput="updateSpPreview()"></div>
+        <div class="form-group"><label class="form-label">Datum *</label><input class="form-input" id="sp-sell-date" type="date"></div>
+        <div class="form-group">
+          <label class="form-label">Plattform</label>
+          <select class="form-select" id="sp-platform">
+            <option value="">Välj...</option><option>Blocket</option><option>Tradera</option>
+            <option>Facebook Marketplace</option><option>Komplett</option><option>Annat</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Frakt (kr)</label><input class="form-input" id="sp-shipping" type="number" min="0" step="1" placeholder="0" oninput="updateSpPreview()"></div>
+        <div class="form-group full"><label class="form-label">Övriga kostnader (kr)</label><input class="form-input" id="sp-fee" type="number" min="0" step="1" placeholder="0" oninput="updateSpPreview()"></div>
+        <div class="form-group full">
+          <div class="cost-preview">
+            <div><div class="label">Beräknad vinst</div><div class="form-hint" id="sp-breakdown" style="margin-top:2px"></div></div>
+            <div class="value" id="sp-profit-preview" style="color:var(--green)">0 kr</div>
+          </div>
+        </div>
+        <div class="form-group full"><label class="form-label">Anteckningar</label><textarea class="form-textarea" id="sp-notes" placeholder="Köpare, leveranssätt..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('sell-part-modal')">Avbryt</button>
+      <button class="btn btn-success" onclick="completeSellPart()">✅ Registrera försäljning</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Sale -->
+<div class="modal-overlay" id="edit-sale-modal">
+  <div class="modal" style="max-width:720px">
+    <div class="modal-header"><h3>Redigera: <span id="edit-sale-title"></span></h3><button class="modal-close" onclick="closeModal('edit-sale-modal')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-sale-id">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Säljpris (kr) *</label><input class="form-input" id="edit-sale-price" type="number" min="0" step="1" placeholder="0" oninput="updateEditSalePreview()"></div>
+        <div class="form-group"><label class="form-label">Datum</label><input class="form-input" id="edit-sale-date" type="date"></div>
+        <div class="form-group"><label class="form-label">Plattform</label><input class="form-input" id="edit-sale-platform" type="text" placeholder="Blocket, Facebook..."></div>
+        <div class="form-group"><label class="form-label">Försäljningskostnad (kr)</label><input class="form-input" id="edit-sale-fee" type="number" min="0" step="1" placeholder="0" oninput="updateEditSalePreview()"></div>
+        <div class="form-group full"><label class="form-label">Frakt / övriga (kr)</label><input class="form-input" id="edit-sale-shipping" type="number" min="0" step="1" placeholder="0" oninput="updateEditSalePreview()"></div>
+        <div class="form-group full">
+          <label class="form-label">Komponenter &amp; inköpspriser</label>
+          <div id="edit-sale-parts"></div>
+        </div>
+        <div class="form-group full">
+          <div class="cost-preview">
+            <div class="label">Beräknad vinst</div>
+            <div class="value" id="edit-sale-profit-preview">0 kr</div>
+            <div class="breakdown" id="edit-sale-breakdown" style="font-size:12px;color:var(--text-dim);margin-top:4px"></div>
+          </div>
+        </div>
+        <div class="form-group full"><label class="form-label">Anteckningar</label><textarea class="form-textarea" id="edit-sale-notes"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('edit-sale-modal')">Avbryt</button>
+      <button class="btn btn-primary" onclick="saveEditSale()">💾 Spara ändringar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Assign slot -->
+<div class="modal-overlay" id="assign-modal">
+  <div class="modal">
+    <div class="modal-header"><h3>Välj <span id="assign-slot-label"></span></h3><button class="modal-close" onclick="closeModal('assign-modal')">✕</button></div>
+    <div class="modal-body">
+      <p style="font-size:12px;color:var(--text-dim);margin-bottom:12px">Välj en del från lagret</p>
+      <div id="assign-parts-list" style="display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto"></div>
+      <div id="assign-empty" class="empty-state" style="display:none;padding:20px 0">
+        <div class="icon">📦</div><p id="assign-empty-text">Inga delar av denna typ i lagret</p>
+        <button class="btn btn-primary btn-sm" onclick="closeModal('assign-modal');openAddPartModal(true)">Lägg till ny del</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm -->
+<div class="modal-overlay confirm-modal" id="confirm-modal">
+  <div class="modal">
+    <div class="modal-header"><h3 id="confirm-title">Bekräfta</h3><button class="modal-close" onclick="closeModal('confirm-modal')">✕</button></div>
+    <div class="modal-body"><p id="confirm-text" style="font-size:14px;line-height:1.6"></p></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('confirm-modal')">Avbryt</button>
+      <button class="btn btn-danger" id="confirm-ok-btn">Bekräfta</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add user -->
+<div class="modal-overlay" id="add-user-modal">
+  <div class="modal">
+    <div class="modal-header"><h3 id="add-user-title">Lägg till användare</h3><button class="modal-close" onclick="closeModal('add-user-modal')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-user-old">
+      <div class="form-group"><label class="form-label">Namn *</label><input class="form-input" id="add-user-name" type="text" placeholder="Namn på användare"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('add-user-modal')">Avbryt</button>
+      <button class="btn btn-primary" onclick="saveUser()">Spara</button>
+    </div>
+  </div>
+</div>
+
+<!-- Kombo modal -->
+<div class="modal-overlay" id="combo-modal">
+  <div class="modal modal-lg">
+    <div class="modal-header"><h3 id="combo-modal-title">Skapa komponentpaket (Kombo)</h3><button class="modal-close" onclick="closeModal('combo-modal')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="combo-id">
+      <div class="form-grid" style="margin-bottom:16px">
+        <div class="form-group full">
+          <label class="form-label">Paketnamn *</label>
+          <input class="form-input" id="combo-name" type="text" placeholder="t.ex. AMD Budget Gaming Combo">
+        </div>
+        <div class="form-group"><label class="form-label">Datum</label><input class="form-input" id="combo-date" type="date"></div>
+        <div class="form-group full"><label class="form-label">Anteckningar</label><textarea class="form-textarea" id="combo-notes" placeholder="Varifrån, för vilket bygge..."></textarea></div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div style="font-size:12px;font-weight:600;color:var(--text-dim);text-transform:uppercase;letter-spacing:.07em">Ingående komponenter</div>
+        <button class="btn btn-secondary btn-sm" onclick="addComboItem()">+ Lägg till rad</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1.2fr 70px 100px 32px;gap:6px;padding:4px 2px;font-size:11px;font-weight:600;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">
+        <div>Typ</div><div>Namn</div><div style="text-align:right">Antal</div><div style="text-align:right">à-pris (kr)</div><div></div>
+      </div>
+      <div class="combo-items-wrap" id="combo-items-wrap"></div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:14px">
+        <div class="form-group"><label class="form-label">Frakt (kr)</label><input class="form-input" id="combo-shipping" type="number" min="0" step="1" placeholder="0" oninput="updateComboPreview()"></div>
+        <div class="form-group"><label class="form-label">Köparskydd (kr)</label><input class="form-input" id="combo-protection" type="number" min="0" step="1" placeholder="0" oninput="updateComboPreview()"></div>
+        <div class="form-group"><label class="form-label">Övrigt (kr)</label><input class="form-input" id="combo-other" type="number" min="0" step="1" placeholder="0" oninput="updateComboPreview()"></div>
+      </div>
+
+      <div class="cost-preview" style="margin-top:14px">
+        <div><div class="label">Total kostnad för paketet</div><div class="form-hint" id="combo-breakdown" style="margin-top:2px"></div></div>
+        <div class="value" id="combo-total-preview">0 kr</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('combo-modal')">Avbryt</button>
+      <button class="btn btn-primary" onclick="saveCombo()">💾 Spara kombo</button>
+    </div>
+  </div>
+</div>
+
+<!-- Kombo detail / view modal -->
+<div class="modal-overlay" id="combo-detail-modal">
+  <div class="modal modal-lg">
+    <div class="modal-header"><h3 id="combo-detail-name">Kombo</h3><button class="modal-close" onclick="closeModal('combo-detail-modal')">✕</button></div>
+    <div class="modal-body">
+      <div id="combo-detail-items"></div>
+      <div class="cost-preview" style="margin-top:14px">
+        <div><div class="label">Total kostnad</div></div>
+        <div class="value" id="combo-detail-total">0 kr</div>
+      </div>
+      <div id="combo-detail-notes" style="margin-top:12px;font-size:12px;color:var(--text-dim)"></div>
+    </div>
+    <div class="modal-footer" id="combo-detail-footer">
+      <button class="btn btn-secondary" onclick="closeModal('combo-detail-modal')">Stäng</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// =============================================
+// SUPABASE CONFIGURATION
+// Klistra in dina egna uppgifter nedan!
+// =============================================
+const SUPABASE_URL  = "https://bldjhxmfjhlgwqfebiww.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_Z0_-54zNPWBhhhZh2xF4kg_rhQjb7CS";
+// =============================================
+// ANVÄND ALDRIG service_role-nyckeln här ovan!
+// =============================================
+
+const SUPABASE_CONFIGURED = (
+  SUPABASE_URL !== "DIN_SUPABASE_URL_HÄR" &&
+  SUPABASE_ANON_KEY !== "DIN_ANON_KEY_HÄR" &&
+  SUPABASE_URL.startsWith("https://")
+);
+
+let sb = null; // Supabase client
+let sbSession = null; // Current auth session
+let sbWorkspaceId = null; // Workspace ID for this business
+let realtimeChannel = null;
+
+if (SUPABASE_CONFIGURED && window.supabase) {
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+}
+
+// =============================================
+// AUTH HELPERS
+// Supabase kräver e-post internt. Vi använder
+// username@pcflip.local som intern identitet.
+// =============================================
+function usernameToEmail(username) {
+  return username.toLowerCase().trim() + '@pcflip.local';
+}
+
+async function doLogin() {
+  const username = document.getElementById('login-username').value.trim();
+  const password = document.getElementById('login-password').value;
+  const errEl = document.getElementById('login-err');
+  const btn = document.getElementById('login-btn');
+  errEl.classList.remove('show');
+
+  if (!username || !password) {
+    errEl.textContent = 'Fyll i användarnamn och lösenord.';
+    errEl.classList.add('show');
+    return;
+  }
+
+  if (!SUPABASE_CONFIGURED || !sb) {
+    // Fallback: lokalt läge utan Supabase
+    state.currentUser = username;
+    enterApp();
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Loggar in…';
+  setSyncStatus('syncing', 'Ansluter…');
+
+  try {
+    const { data, error } = await sb.auth.signInWithPassword({
+      email: usernameToEmail(username),
+      password: password
+    });
+    if (error) throw error;
+    sbSession = data.session;
+    state.currentUser = username;
+    await loadWorkspace();
+    enterApp();
+  } catch (err) {
+    errEl.textContent = 'Fel användarnamn eller lösenord.';
+    errEl.classList.add('show');
+    setSyncStatus('error', 'Inloggning misslyckades');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Logga in';
+  }
+}
+
+async function doLogout() {
+  if (_pollTimer) { clearInterval(_pollTimer); _pollTimer = null; }
+  if (sb) await sb.auth.signOut();
+  if (realtimeChannel && sb) sb.removeChannel(realtimeChannel);
+  sbSession = null;
+  sbWorkspaceId = null;
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-screen').classList.remove('hidden');
+  setSyncStatus('', 'Utloggad');
+}
+
+// Enter the app after login
+async function enterApp() {
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('app').style.display = 'flex';
+  document.getElementById('logout-btn').style.display = '';
+  if (SUPABASE_CONFIGURED && sbSession) {
+    setSyncStatus('', 'Supabase ansluten');
+    subscribeRealtime();
+    checkLocalMigration();
+  } else {
+    setSyncStatus('', 'Lokalt läge');
+  }
+  if (!state.partSales) state.partSales = [];
+  if (!state.users || state.users.length === 0) state.users = ['Alex', 'Sam'];
+  if (!state.capitalHistory) state.capitalHistory = [];
+  if (!state.combos) state.combos = [];
+  const wasEmpty = state.parts.length === 0 && state.builds.length === 0;
+  seedData();
+  // Om Supabase är aktivt och data seeddades (ny tom workspace) → pusha direkt
+  if (SUPABASE_CONFIGURED && sbSession && wasEmpty && state.builds.length > 0) {
+    await pushAllData();
+  } else {
+    save();
+  }
+  populateUserSelect();
+  showPage('dashboard');
+  updateBadges();
+}
+
+// =============================================
+// SYNC STATUS INDICATOR
+// =============================================
+function setSyncStatus(type, text) {
+  const dot = document.getElementById('sync-dot');
+  const txt = document.getElementById('sync-text');
+  if (!dot || !txt) return;
+  dot.className = type ? 'syncing' === type ? 'syncing' : type : '';
+  if (type === 'syncing') dot.classList.add('syncing');
+  else if (type === 'error') dot.style.background = 'var(--red)';
+  else dot.style.background = 'var(--green)';
+  txt.textContent = text;
+}
+
+// =============================================
+// WORKSPACE — gemensam "verksamhet" för båda
+// =============================================
+async function loadWorkspace() {
+  if (!sb || !sbSession) return;
+  // Hämta workspace för inloggad användare via vår RPC
+  const { data, error } = await sb.rpc('get_or_create_workspace');
+  if (!error && data) sbWorkspaceId = data;
+
+  // Ladda all data från Supabase
+  await pullAllData();
+}
+
+async function pullAllData() {
+  if (!sb || !sbWorkspaceId) return;
+  setSyncStatus('syncing', 'Hämtar data…');
+  try {
+    const [
+      { data: stateRow }
+    ] = await Promise.all([
+      sb.from('app_state').select('data').eq('workspace_id', sbWorkspaceId).single()
+    ]);
+    if (stateRow && stateRow.data) {
+      const remote = stateRow.data;
+      // Merge: fjärrdata vinner, men behåll currentUser från login
+      const cu = state.currentUser;
+      state = Object.assign(state, remote);
+      state.currentUser = cu;
+      if (!state.combos) state.combos = [];
+      if (!state.partSales) state.partSales = [];
+    }
+    setSyncStatus('', 'Synkad ✓');
+  } catch (e) {
+    setSyncStatus('error', 'Synk-fel');
+  }
+}
+
+// =============================================
+// REALTIME — synk i realtid
+// =============================================
+let _pollTimer = null;
+let _lastUpdated = null;
+
+function subscribeRealtime() {
+  if (!sb || !sbWorkspaceId) return;
+  if (realtimeChannel) sb.removeChannel(realtimeChannel);
+
+  realtimeChannel = sb.channel('workspace-' + sbWorkspaceId)
+    .on('postgres_changes', {
+      event: '*',
+      schema: 'public',
+      table: 'app_state',
+      filter: 'workspace_id=eq.' + sbWorkspaceId
+    }, async (payload) => {
+      // payload.new.data finns bara om REPLICA IDENTITY FULL är satt
+      if (payload.new && payload.new.data) {
+        applyRemoteState(payload.new.data);
+      } else {
+        // Fallback: hämta hela state från Supabase
+        await pullAllData();
+        populateUserSelect();
+        renderPage(getCurrentPage());
+        updateBadges();
+      }
+    })
+    .subscribe((status) => {
+      if (status === 'SUBSCRIBED') {
+        setSyncStatus('', 'Realtid aktiv ✓');
+        startPollFallback(); // Starta polling som backup
+      } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+        setSyncStatus('error', 'Realtid-fel, polling aktiv');
+        startPollFallback();
+      }
+    });
+}
+
+function applyRemoteState(remote) {
+  const cu = state.currentUser;
+  state = Object.assign(state, remote);
+  state.currentUser = cu;
+  if (!state.combos) state.combos = [];
+  if (!state.partSales) state.partSales = [];
+  populateUserSelect();
+  renderPage(getCurrentPage());
+  updateBadges();
+  setSyncStatus('', 'Synkad ✓');
+}
+
+// Polling var 15:e sekund som backup ifall realtime missar
+function startPollFallback() {
+  if (_pollTimer) clearInterval(_pollTimer);
+  _pollTimer = setInterval(async () => {
+    if (!sb || !sbWorkspaceId || !sbSession) return;
+    try {
+      const { data } = await sb.from('app_state')
+        .select('data, updated_at')
+        .eq('workspace_id', sbWorkspaceId)
+        .single();
+      if (data && data.updated_at && data.updated_at !== _lastUpdated) {
+        _lastUpdated = data.updated_at;
+        applyRemoteState(data.data);
+      }
+    } catch(e) {}
+  }, 15000);
+}
+
+// =============================================
+// MIGRATION — flytta localStorage → Supabase
+// =============================================
+function checkLocalMigration() {
+  if (!SUPABASE_CONFIGURED || !sbSession) return;
+  const LOCAL_KEYS = ['pcflip_v3', 'pcflip_v2'];
+  for (const key of LOCAL_KEYS) {
+    try {
+      const d = localStorage.getItem(key);
+      if (d) {
+        const parsed = JSON.parse(d);
+        if (parsed.parts && parsed.parts.length > 0) {
+          document.getElementById('migrate-banner').classList.add('show');
+          return;
+        }
+      }
+    } catch(e) {}
+  }
+}
+
+async function migrateLocalToSupabase() {
+  let localData = null;
+  for (const key of ['pcflip_v3', 'pcflip_v2']) {
+    try {
+      const d = localStorage.getItem(key);
+      if (d) { localData = JSON.parse(d); break; }
+    } catch(e) {}
+  }
+  if (!localData) { toast('Ingen lokal data hittad', 'error'); return; }
+
+  setSyncStatus('syncing', 'Importerar…');
+  // Merge local into current state (local wins for existing records)
+  const remote = JSON.parse(JSON.stringify(state));
+  ['parts','builds','sales','partSales','events','capitalHistory','combos','users'].forEach(key => {
+    if (localData[key]) {
+      if (Array.isArray(localData[key])) {
+        const remoteIds = new Set((remote[key]||[]).map(x=>x.id));
+        const newItems = localData[key].filter(x=>x.id && !remoteIds.has(x.id));
+        state[key] = [...(state[key]||[]), ...newItems];
+      }
+    }
+  });
+  if (!state.combos) state.combos = [];
+
+  await pushAllData();
+  document.getElementById('migrate-banner').classList.remove('show');
+  toast('Lokal data importerad till Supabase!');
+  renderPage(getCurrentPage());
+  updateBadges();
+}
+
+function dismissMigrate() {
+  confirm2('Radera lokal data?','Datan i den här webbläsaren raderas permanent och importeras inte. Exportera en backup först om du är osäker.',()=>{
+    document.getElementById('migrate-banner').classList.remove('show');
+    try { localStorage.removeItem('pcflip_v3'); localStorage.removeItem('pcflip_v2'); } catch(e) {}
+    toast('Lokal data raderad');
+  });
+}
+
+async function pushAllData() {
+  if (!sb || !sbWorkspaceId) return;
+  setSyncStatus('syncing', 'Sparar…');
+  try {
+    // Spara hela state som ett JSON-objekt i app_state
+    const saveState = JSON.parse(JSON.stringify(state));
+    delete saveState.currentUser; // per-session, inte delad
+    const { error } = await sb.from('app_state')
+      .upsert({ workspace_id: sbWorkspaceId, data: saveState, updated_at: new Date().toISOString() }, { onConflict: 'workspace_id' });
+    if (error) throw error;
+    setSyncStatus('', 'Synkad ✓');
+  } catch(e) {
+    setSyncStatus('error', 'Kunde inte spara: ' + e.message);
+  }
+}
+
+// =============================================
+// STATE
+// =============================================
+const STORAGE_KEY = 'pcflip_v3';
+const OLD_KEY = 'pcflip_v2';
+
+let state = {
+  currentUser: 'Alex',
+  users: ['Alex', 'Sam'],
+  parts: [],
+  builds: [],
+  sales: [],
+  partSales: [],
+  events: [],
+  capitalHistory: [],
+  combos: []  // {id, name, items:[{id,type,name,qty,unitPrice}], shipping,protection,otherCost,totalCost,notes,status,buildId,addedBy,addedAt,date}
+};
+
+let currentBuildId = null;
+let currentBuildTabStr = 'aktiva';
+let confirmCb = null;
+let capView = 'kr';
+let capPeriod = 'max';
+let salesPeriod = 'max';
+let assignBuildId = null;
+let assignSlotType = null;
+
+// =============================================
+// PERSIST & MIGRATE
+// =============================================
+function save() {
+  if (SUPABASE_CONFIGURED && sbSession && sbWorkspaceId) {
+    // Supabase-läge: spara till molnet (debounced)
+    clearTimeout(save._t);
+    save._t = setTimeout(() => pushAllData(), 400);
+  } else {
+    // Lokalt läge: spara i localStorage
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+  }
+}
+
+function load() {
+  try {
+    const d = localStorage.getItem(STORAGE_KEY);
+    if (d) { state = Object.assign(state, JSON.parse(d)); if(!state.combos) state.combos=[]; return true; }
+    // Migrate from v2
+    const old = localStorage.getItem(OLD_KEY);
+    if (old) {
+      const o = JSON.parse(old);
+      state.parts = o.parts || [];
+      state.builds = o.builds || [];
+      state.sales = o.sales || [];
+      state.events = o.events || [];
+      state.currentUser = o.currentUser || 'Alex';
+      // Collect users from old data
+      const userSet = new Set(['Alex', 'Sam']);
+      [...state.parts, ...state.builds, ...state.sales].forEach(x => {
+        if (x.addedBy) userSet.add(x.addedBy);
+        if (x.createdBy) userSet.add(x.createdBy);
+        if (x.soldBy) userSet.add(x.soldBy);
+      });
+      state.users = [...userSet];
+      rebuildCapitalHistory();
+      save();
+      return true;
+    }
+  } catch(e) {}
+  return false;
+}
+
+function rebuildCapitalHistory() {
+  // Bygg kapitalhistorik i datumordning (datorer + delar blandat)
+  const events=[
+    ...(state.sales||[]).map(s=>({date:s.sellDate||'',profit:s.profit||0,label:s.buildName+' såld'})),
+    ...(state.partSales||[]).map(s=>({date:s.sellDate||'',profit:s.profit||0,label:s.partName+' såld'})),
+  ].filter(e=>e.date).sort((a,b)=>a.date.localeCompare(b.date));
+  let capital=0;
+  state.capitalHistory=events.map(e=>{capital+=e.profit;return {date:e.date,value:capital,label:e.label};});
+}
+
+// =============================================
+// SEED — körs BARA om det inte finns sparad data
+// =============================================
+function seedData() {
+  // Ingen inbyggd exempeldata – appen startar tom.
+}
+
+// =============================================
+// UTILS
+// =============================================
+function buildCost(bid) {
+  const partCost=state.parts.filter(p=>p.buildId===bid).reduce((s,p)=>s+(p.totalCost||0),0);
+  const comboCost=(state.combos||[]).filter(c=>c.buildId===bid).reduce((s,c)=>s+(c.totalCost||0),0);
+  return partCost+comboCost;
+}
+function uid() { return 'id_'+Math.random().toString(36).slice(2,10); }
+function kr(n) { return Math.round(n||0).toLocaleString('sv-SE')+' kr'; }
+function today() { return new Date().toISOString().split('T')[0]; }
+function formatDate(d) {
+  if (!d) return '–';
+  try { return new Date(d+'T12:00:00').toLocaleDateString('sv-SE',{day:'numeric',month:'short',year:'numeric'}); }
+  catch(e) { return d; }
+}
+function typeIcon(t) {
+  return {CPU:'🧠',GPU:'🎮',Moderkort:'🔌',RAM:'💾',SSD:'💿',HDD:'🗄️',Nätaggregat:'⚡',Chassi:'🖥️','CPU-kylare':'❄️',Fläktar:'🌀',Övrigt:'🔧'}[t]||'🔧';
+}
+function skickClass(s) { return {'Ny':'skick-ny','Bra':'skick-bra','OK':'skick-ok','Sliten':'skick-sliten'}[s]||''; }
+function addEvent(icon, text, user) {
+  state.events.unshift({id:uid(),icon,text,user,time:today()});
+  if (state.events.length>60) state.events.pop();
+}
+function getUserTag(u) {
+  const colors = ['var(--accent-bg)/var(--accent)','var(--green-bg)/var(--green)','var(--yellow-bg)/var(--yellow)','var(--red-bg)/var(--red)'];
+  const idx = (state.users||[]).indexOf(u) % 4;
+  const [bg,fg] = (colors[idx]||colors[0]).split('/');
+  return `<span style="display:inline-block;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:600;background:${bg};color:${fg}">${u||'–'}</span>`;
+}
+
+// =============================================
+// TOAST + CONFIRM
+// =============================================
+function toast(msg, type='success') {
+  const el = document.createElement('div');
+  el.className='toast-msg '+type;
+  el.textContent=(type==='success'?'✅':'❌')+' '+msg;
+  document.getElementById('toast').appendChild(el);
+  setTimeout(()=>el.remove(),3000);
+}
+function confirm2(title, text, cb) {
+  document.getElementById('confirm-title').textContent=title;
+  document.getElementById('confirm-text').textContent=text;
+  confirmCb=cb;
+  document.getElementById('confirm-ok-btn').onclick=()=>{closeModal('confirm-modal');confirmCb&&confirmCb();};
+  openModal('confirm-modal');
+}
+
+// =============================================
+// MODALS
+// =============================================
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// =============================================
+// NAV
+// =============================================
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item,[id^="mnav-"]').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  const ni=document.getElementById('nav-'+name);
+  const mni=document.getElementById('mnav-'+name);
+  if(ni) ni.classList.add('active');
+  if(mni) mni.classList.add('active');
+  renderPage(name);
+}
+function renderPage(name) {
+  if(name==='dashboard') renderDashboard();
+  else if(name==='lager') renderLager();
+  else if(name==='byggen') renderBuilds();
+  else if(name==='forsaljning') renderSales();
+  else if(name==='sold-parts') renderSoldParts();
+  else if(name==='ekonomi') renderEkonomi();
+  else if(name==='installningar') renderSettings();
+}
+function getCurrentPage() {
+  const a=document.querySelector('.page.active');
+  return a ? a.id.replace('page-','') : 'dashboard';
+}
+
+// =============================================
+// USER
+// =============================================
+function setUser(u) { state.currentUser=u; save(); }
+function populateUserSelect() {
+  const sel=document.getElementById('currentUser');
+  sel.innerHTML=(state.users||['Alex','Sam']).map(u=>`<option value="${u}">${u}</option>`).join('');
+  sel.value=state.currentUser;
+}
+function openAddUserModal(editName) {
+  document.getElementById('add-user-title').textContent=editName?'Byt namn':'Lägg till användare';
+  document.getElementById('edit-user-old').value=editName||'';
+  document.getElementById('add-user-name').value=editName||'';
+  openModal('add-user-modal');
+}
+function saveUser() {
+  const name=document.getElementById('add-user-name').value.trim();
+  const old=document.getElementById('edit-user-old').value;
+  if(!name){toast('Fyll i ett namn','error');return;}
+  if(!state.users) state.users=['Alex','Sam'];
+  if(old) {
+    const idx=state.users.indexOf(old);
+    if(idx>=0) state.users[idx]=name;
+    // Update references
+    state.parts.forEach(p=>{if(p.addedBy===old)p.addedBy=name;});
+    state.builds.forEach(b=>{if(b.createdBy===old)b.createdBy=name;});
+    state.sales.forEach(s=>{if(s.soldBy===old)s.soldBy=name;});
+    state.partSales.forEach(s=>{if(s.soldBy===old)s.soldBy=name;});
+    if(state.currentUser===old) state.currentUser=name;
+  } else {
+    if(state.users.includes(name)){toast('Användaren finns redan','error');return;}
+    state.users.push(name);
+  }
+  save();
+  closeModal('add-user-modal');
+  populateUserSelect();
+  renderSettings();
+  toast('Användare sparad');
+}
+function deleteUser(name) {
+  if((state.users||[]).length<=1){toast('Minst en användare krävs','error');return;}
+  confirm2('Ta bort användare',`Ta bort "${name}"? Historik bevaras men tilldelad till borttagen användare.`,()=>{
+    state.users=state.users.filter(u=>u!==name);
+    if(state.currentUser===name) state.currentUser=state.users[0];
+    save(); populateUserSelect(); renderSettings();
+    toast('Användare borttagen');
+  });
+}
+
+// =============================================
+// DASHBOARD
+// =============================================
+function renderDashboard() {
+  document.getElementById('dashboard-date').textContent=new Date().toLocaleDateString('sv-SE',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const lager=state.parts.filter(p=>p.status==='lager');
+  const inBuild=state.parts.filter(p=>p.status==='build');
+  const activeBuilds=state.builds.filter(b=>b.status==='active');
+  const lagerCombosD=(state.combos||[]).filter(c=>c.status==='lager');
+  const byggCombosD=(state.combos||[]).filter(c=>c.status==='build');
+  const lagervärde=lager.reduce((s,p)=>s+p.totalCost,0)+lagerCombosD.reduce((s,c)=>s+(c.totalCost||0),0);
+  const totalVinst=state.sales.reduce((s,s2)=>s+s2.profit,0)+state.partSales.reduce((s,s2)=>s+s2.profit,0);
+  const totalIntäkt=state.sales.reduce((s,s2)=>s+s2.sellPrice,0);
+
+  document.getElementById('stat-grid').innerHTML=[
+    {label:'Lagervärde',value:kr(lagervärde),sub:lager.length+' delar',cls:''},
+    {label:'Aktiva byggen',value:activeBuilds.length,sub:inBuild.length+' delar bundna',cls:'accent'},
+    {label:'Sålda datorer',value:state.sales.length,sub:kr(totalIntäkt)+' intäkter',cls:''},
+    {label:'Total vinst',value:kr(totalVinst),sub:'Datorer + delar',cls:totalVinst>=0?'green':'red'},
+    {label:'Investerat',value:kr(lagervärde+inBuild.reduce((s,p)=>s+p.totalCost,0)+byggCombosD.reduce((s,c)=>s+(c.totalCost||0),0)),sub:'Lager + byggen',cls:''},
+    {label:'Sålda delar',value:state.partSales.length,sub:kr(state.partSales.reduce((s,x)=>s+x.sellPrice,0)),cls:''},
+  ].map(s=>`<div class="stat-card ${s.cls}"><div class="label">${s.label}</div><div class="value">${s.value}</div><div class="sub">${s.sub}</div></div>`).join('');
+
+  const feed=document.getElementById('events-feed');
+  feed.innerHTML=state.events.length===0
+    ?'<div class="empty-state" style="padding:20px"><p>Inga händelser</p></div>'
+    :state.events.slice(0,8).map(e=>`<div class="event-item"><div class="event-icon">${e.icon}</div><div class="event-text">${e.text}</div><div class="event-time">${formatDate(e.time)}</div></div>`).join('');
+
+  const db=document.getElementById('dashboard-builds');
+  db.innerHTML=activeBuilds.length===0
+    ?'<div class="empty-state" style="padding:20px"><p>Inga aktiva byggen</p></div>'
+    :activeBuilds.map(b=>{
+      const partCost=state.parts.filter(p=>p.buildId===b.id).reduce((s,p)=>s+p.totalCost,0);
+      const comboCost=(state.combos||[]).filter(c=>c.buildId===b.id).reduce((s,c)=>s+c.totalCost,0);
+      const cost=partCost+comboCost;
+      const cnt=state.parts.filter(p=>p.buildId===b.id).length;
+      return `<div style="display:flex;align-items:center;justify-content:space-between;padding:11px 20px;border-bottom:1px solid var(--border);cursor:pointer" onclick="showPage('byggen');setTimeout(()=>openBuildDetail('${b.id}'),80)">
+        <div><div style="font-weight:600;font-size:13px">${b.name}</div><div style="font-size:11px;color:var(--text-dim)">${cnt} komponenter</div></div>
+        <div style="font-family:var(--font-head);font-size:15px;font-weight:700;color:var(--accent)">${kr(cost)}</div>
+      </div>`;
+    }).join('');
+
+  updateBadges();
+}
+
+function updateBadges() {
+  const lagerParts=state.parts.filter(p=>p.status==='lager').length;
+  const lagerCombos=(state.combos||[]).filter(c=>c.status==='lager').length;
+  document.getElementById('nav-lager-badge').textContent=lagerParts+lagerCombos;
+  document.getElementById('nav-byggen-badge').textContent=state.builds.filter(b=>b.status==='active').length;
+}
+
+function openAssignComboFromLager(comboId) {
+  const c = state.combos.find(x => x.id === comboId); if (!c) return;
+  const activeBuilds = state.builds.filter(b => b.status === 'active');
+  document.getElementById('assign-slot-label').textContent = 'bygge för ' + c.name;
+  const list = document.getElementById('assign-parts-list');
+  const empty = document.getElementById('assign-empty');
+  if (activeBuilds.length === 0) {
+    list.innerHTML = ''; list.style.display = 'none'; empty.style.display = '';
+    document.getElementById('assign-empty-text').textContent = 'Inga aktiva byggen';
+    return;
+  }
+  empty.style.display = 'none'; list.style.display = '';
+  list.innerHTML = activeBuilds.map(b => {
+    const cost = state.parts.filter(x => x.buildId === b.id).reduce((s, x) => s + x.totalCost, 0);
+    return `<div class="build-slot" onclick="assignComboToBuild('${comboId}','${b.id}')">
+      <span class="slot-icon">🖥️</span><span class="slot-name">${b.name}</span>
+      <span class="slot-cost">${kr(cost)}</span>
+    </div>`;
+  }).join('');
+  openModal('assign-modal');
+}
+
+function openSellComboModal(comboId) {
+  const c = state.combos.find(x => x.id === comboId); if (!c) return;
+  // Reuse sell-part-modal with combo prefix
+  document.getElementById('sp-part-id').value = 'combo:' + comboId;
+  document.getElementById('sp-part-name').textContent = c.name + ' (kombo)';
+  document.getElementById('sp-sell-price').value = '';
+  document.getElementById('sp-sell-date').value = today();
+  document.getElementById('sp-platform').value = '';
+  document.getElementById('sp-shipping').value = '';
+  document.getElementById('sp-fee').value = '';
+  document.getElementById('sp-notes').value = '';
+  updateSpPreview(); openModal('sell-part-modal');
+}
+
+// =============================================
+// LAGER
+// =============================================
+function renderLager() {
+  let parts=state.parts.filter(p=>p.status==='lager');
+  let combos=(state.combos||[]).filter(c=>c.status==='lager');
+  const q=(document.getElementById('lager-search').value||'').toLowerCase();
+  const typ=document.getElementById('lager-type').value;
+  const sort=document.getElementById('lager-sort').value;
+  if(q) {
+    parts=parts.filter(p=>(p.name+p.brand+p.type+p.source).toLowerCase().includes(q));
+    combos=combos.filter(c=>c.name.toLowerCase().includes(q)||(c.notes||'').toLowerCase().includes(q));
+  }
+  if(typ) parts=parts.filter(p=>p.type===typ);
+  if(sort==='pris') parts.sort((a,b)=>a.totalCost-b.totalCost);
+  else if(sort==='pris-desc') parts.sort((a,b)=>b.totalCost-a.totalCost);
+  else if(sort==='typ') parts.sort((a,b)=>a.type.localeCompare(b.type,'sv'));
+  else parts.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+
+  const tbody=document.getElementById('lager-tbody');
+  const empty=document.getElementById('lager-empty');
+  const total=parts.length+combos.length;
+  if(total===0){tbody.innerHTML='';empty.style.display='';document.getElementById('lager-table').style.display='none';return;}
+  empty.style.display='none';document.getElementById('lager-table').style.display='';
+
+  const partsHtml=parts.map(p=>`<tr>
+    <td><span style="display:inline-flex;align-items:center;gap:5px">${typeIcon(p.type)}<span style="font-size:11px;color:var(--text-dim)">${p.type}</span></span></td>
+    <td><div style="font-weight:600">${p.name}</div><div style="font-size:11px;color:var(--text-dim)">${p.brand||'–'}</div></td>
+    <td><span class="${skickClass(p.skick)}">${p.skick}</span></td>
+    <td class="td-num"><div style="font-weight:600">${kr(p.totalCost)}</div>${p.totalCost!==p.price?`<div class="td-muted">${kr(p.price)}+extra</div>`:''}</td>
+    <td class="td-muted">${formatDate(p.date)}</td>
+    <td class="td-muted">${p.source||'–'}</td>
+    <td>${getUserTag(p.addedBy)}</td>
+    <td><div style="display:flex;gap:5px;flex-wrap:wrap">
+      <button class="btn btn-secondary btn-xs" onclick="openEditPartModal('${p.id}')">✏️</button>
+      <button class="btn btn-secondary btn-xs" onclick="openAssignFromLager('${p.id}')">🖥️ Bygge</button>
+      <button class="btn btn-success btn-xs" onclick="openSellPartModal('${p.id}')">💸 Sälj</button>
+      <button class="btn btn-danger btn-xs" onclick="deletePart('${p.id}')">🗑️</button>
+    </div></td>
+  </tr>`).join('');
+
+  const combosHtml=combos.map(c=>`<tr style="background:var(--yellow-bg)">
+    <td><span style="display:inline-flex;align-items:center;gap:5px">📦<span style="font-size:11px;color:var(--yellow)">Kombo</span></span></td>
+    <td>
+      <div style="font-weight:600;cursor:pointer;color:var(--accent)" onclick="openComboDetail('${c.id}')">${c.name}</div>
+      <div style="font-size:11px;color:var(--text-dim)">${(c.items||[]).length} komponenter</div>
+    </td>
+    <td><span class="combo-badge">📦 Paket</span></td>
+    <td class="td-num"><div style="font-weight:600">${kr(c.totalCost)}</div></td>
+    <td class="td-muted">${formatDate(c.date)}</td>
+    <td class="td-muted">–</td>
+    <td>${getUserTag(c.addedBy)}</td>
+    <td><div style="display:flex;gap:5px;flex-wrap:wrap">
+      <button class="btn btn-secondary btn-xs" onclick="openComboDetail('${c.id}')">👁️</button>
+      <button class="btn btn-secondary btn-xs" onclick="openComboModal('${c.id}')">✏️</button>
+      <button class="btn btn-secondary btn-xs" onclick="openAssignComboFromLager('${c.id}')">🖥️ Bygge</button>
+      <button class="btn btn-success btn-xs" onclick="openSellComboModal('${c.id}')">💸 Sälj</button>
+      <button class="btn btn-danger btn-xs" onclick="deleteCombo('${c.id}')">🗑️</button>
+    </div></td>
+  </tr>`).join('');
+
+  tbody.innerHTML=partsHtml+combosHtml;
+  updateBadges();
+}
+
+// =============================================
+// ADD / EDIT PART
+// =============================================
+function openAddPartModal(forBuild=false) {
+  document.getElementById('part-id').value='';
+  document.getElementById('part-modal-title').textContent='Lägg till del';
+  document.getElementById('part-type').value='CPU';
+  ['part-name','part-brand','part-source','part-notes'].forEach(id=>document.getElementById(id).value='');
+  ['part-price','part-shipping','part-protection','part-other'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('part-date').value=today();
+  document.getElementById('part-skick').value='Bra';
+  updateCostPreview();
+
+  const activeBuilds=state.builds.filter(b=>b.status==='active');
+  const dg=document.getElementById('part-destination-group');
+  const dbs=document.getElementById('dest-build-select');
+  dg.style.display='';
+  dbs.innerHTML=activeBuilds.map(b=>`<option value="${b.id}">${b.name}</option>`).join('');
+  if(forBuild&&currentBuildId){document.getElementById('dest-build').checked=true;dbs.value=currentBuildId;}
+  else document.getElementById('dest-lager').checked=true;
+  document.getElementById('dest-build-label').style.opacity=activeBuilds.length?'1':'0.4';
+  document.getElementById('dest-build').disabled=!activeBuilds.length;
+  openModal('part-modal');
+}
+
+function openEditPartModal(id) {
+  const p=state.parts.find(x=>x.id===id);if(!p)return;
+  document.getElementById('part-id').value=id;
+  document.getElementById('part-modal-title').textContent='Redigera del';
+  document.getElementById('part-type').value=p.type;
+  document.getElementById('part-name').value=p.name;
+  document.getElementById('part-brand').value=p.brand||'';
+  document.getElementById('part-source').value=p.source||'';
+  document.getElementById('part-price').value=p.price;
+  document.getElementById('part-shipping').value=p.shipping||0;
+  document.getElementById('part-protection').value=p.protection||0;
+  document.getElementById('part-other').value=p.otherCost||0;
+  document.getElementById('part-date').value=p.date||today();
+  document.getElementById('part-skick').value=p.skick||'Bra';
+  document.getElementById('part-notes').value=p.notes||'';
+  document.getElementById('part-destination-group').style.display='none';
+  updateCostPreview();openModal('part-modal');
+}
+
+function updateCostPreview() {
+  const price=parseFloat(document.getElementById('part-price').value)||0;
+  const ship=parseFloat(document.getElementById('part-shipping').value)||0;
+  const prot=parseFloat(document.getElementById('part-protection').value)||0;
+  const other=parseFloat(document.getElementById('part-other').value)||0;
+  const total=price+ship+prot+other;
+  document.getElementById('cost-total').textContent=kr(total);
+  const parts=[];
+  if(price) parts.push(kr(price));
+  if(ship) parts.push(kr(ship)+' frakt');
+  if(prot) parts.push(kr(prot)+' skydd');
+  if(other) parts.push(kr(other)+' övrigt');
+  document.getElementById('cost-breakdown').textContent=parts.join(' + ')||'';
+}
+
+function savePart() {
+  const id=document.getElementById('part-id').value;
+  const name=document.getElementById('part-name').value.trim();
+  if(!name){toast('Fyll i namn','error');return;}
+  const price=parseFloat(document.getElementById('part-price').value)||0;
+  if(!price){toast('Fyll i inköpspris','error');return;}
+  const ship=parseFloat(document.getElementById('part-shipping').value)||0;
+  const prot=parseFloat(document.getElementById('part-protection').value)||0;
+  const other=parseFloat(document.getElementById('part-other').value)||0;
+  const total=price+ship+prot+other;
+
+  if(id) {
+    const p=state.parts.find(x=>x.id===id);if(!p)return;
+    p.type=document.getElementById('part-type').value;p.name=name;
+    p.brand=document.getElementById('part-brand').value.trim();
+    p.source=document.getElementById('part-source').value.trim();
+    p.price=price;p.shipping=ship;p.protection=prot;p.otherCost=other;p.totalCost=total;
+    p.date=document.getElementById('part-date').value;
+    p.skick=document.getElementById('part-skick').value;
+    p.notes=document.getElementById('part-notes').value.trim();
+    addEvent('✏️',`<strong>${state.currentUser}</strong> redigerade <strong>${name}</strong>`,state.currentUser);
+    if(p.status==='sold'&&p.buildId&&recalcSaleForBuild(p.buildId)) rebuildCapitalHistory();
+    toast('Del uppdaterad');
+  } else {
+    const dest=document.querySelector('input[name="part-dest"]:checked').value;
+    const buildId=dest==='build'?document.getElementById('dest-build-select').value:null;
+    const np={id:uid(),type:document.getElementById('part-type').value,name,
+      brand:document.getElementById('part-brand').value.trim(),
+      source:document.getElementById('part-source').value.trim(),
+      price,shipping:ship,protection:prot,otherCost:other,totalCost:total,
+      date:document.getElementById('part-date').value,
+      skick:document.getElementById('part-skick').value,
+      notes:document.getElementById('part-notes').value.trim(),
+      status:dest==='build'?'build':'lager',buildId:buildId||null,
+      addedBy:state.currentUser,addedAt:new Date().toISOString()};
+    state.parts.push(np);
+    const bname=buildId?(state.builds.find(b=>b.id===buildId)||{}).name||'':'';
+    addEvent('🛒',`<strong>${state.currentUser}</strong> lade till <strong>${name}</strong>${buildId?' i '+bname:' i lagret'}`,state.currentUser);
+    toast('Del tillagd');
+  }
+  save();closeModal('part-modal');
+  renderPage(getCurrentPage());
+  if(currentBuildId) renderBuildDetail(currentBuildId);
+  updateBadges();
+}
+
+function deletePart(id) {
+  const p=state.parts.find(x=>x.id===id);if(!p)return;
+  confirm2('Radera del',`Vill du radera "${p.name}"?`,()=>{
+    state.parts=state.parts.filter(x=>x.id!==id);
+    save();renderLager();updateBadges();toast('Del raderad');
+  });
+}
+
+// =============================================
+// KOMBO (KOMPONENTPAKET)
+// =============================================
+let comboItemCounter = 0;
+
+function openComboModal(editId) {
+  comboItemCounter = 0;
+  document.getElementById('combo-id').value = editId || '';
+  document.getElementById('combo-modal-title').textContent = editId ? 'Redigera kombo' : 'Skapa komponentpaket (Kombo)';
+  document.getElementById('combo-name').value = '';
+  document.getElementById('combo-date').value = today();
+  document.getElementById('combo-notes').value = '';
+  document.getElementById('combo-shipping').value = '';
+  document.getElementById('combo-protection').value = '';
+  document.getElementById('combo-other').value = '';
+  document.getElementById('combo-items-wrap').innerHTML = '';
+
+  if (editId) {
+    const c = state.combos.find(x => x.id === editId);
+    if (!c) return;
+    document.getElementById('combo-name').value = c.name;
+    document.getElementById('combo-date').value = c.date || today();
+    document.getElementById('combo-notes').value = c.notes || '';
+    document.getElementById('combo-shipping').value = c.shipping || '';
+    document.getElementById('combo-protection').value = c.protection || '';
+    document.getElementById('combo-other').value = c.otherCost || '';
+    (c.items || []).forEach(item => addComboItem(item));
+  } else {
+    addComboItem();
+    addComboItem();
+  }
+  updateComboPreview();
+  openModal('combo-modal');
+}
+
+function addComboItem(prefill) {
+  comboItemCounter++;
+  const idx = comboItemCounter;
+  const types = ['CPU','GPU','Moderkort','RAM','SSD','HDD','Nätaggregat','Chassi','CPU-kylare','Fläktar','Övrigt'];
+  const opts = types.map(t => `<option${prefill&&prefill.type===t?' selected':''}>${t}</option>`).join('');
+  const wrap = document.getElementById('combo-items-wrap');
+  const row = document.createElement('div');
+  row.className = 'combo-item-row';
+  row.id = 'ci-row-' + idx;
+  row.style.cssText = 'display:grid;grid-template-columns:1fr 1.2fr 70px 100px 32px;gap:6px;align-items:center;margin-bottom:6px';
+  row.innerHTML = `
+    <select class="form-select" id="ci-type-${idx}" style="padding:6px 8px;font-size:12px" oninput="updateComboPreview()">
+      ${opts}
+    </select>
+    <input class="form-input" id="ci-name-${idx}" type="text" placeholder="Modell..." value="${prefill&&prefill.name?prefill.name:''}" style="padding:6px 8px;font-size:12px" oninput="updateComboPreview()">
+    <input class="form-input" id="ci-qty-${idx}" type="number" min="1" step="1" value="${prefill&&prefill.qty?prefill.qty:1}" placeholder="1" style="padding:6px 8px;font-size:12px;text-align:right" oninput="updateComboPreview()">
+    <input class="form-input" id="ci-price-${idx}" type="number" min="0" step="1" value="${prefill&&prefill.unitPrice?prefill.unitPrice:''}" placeholder="0" style="padding:6px 8px;font-size:12px;text-align:right" oninput="updateComboPreview()">
+    <button onclick="removeComboItem(${idx})" style="background:var(--red-bg);border:1px solid var(--red);color:var(--red);border-radius:5px;width:28px;height:28px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center">✕</button>`;
+  wrap.appendChild(row);
+}
+
+function removeComboItem(idx) {
+  const row = document.getElementById('ci-row-' + idx);
+  if (row) row.remove();
+  updateComboPreview();
+}
+
+function getComboItemsFromForm() {
+  const wrap = document.getElementById('combo-items-wrap');
+  const rows = wrap.querySelectorAll('[id^="ci-row-"]');
+  const items = [];
+  rows.forEach(row => {
+    const idx = row.id.replace('ci-row-', '');
+    const name = document.getElementById('ci-name-' + idx).value.trim();
+    const type = document.getElementById('ci-type-' + idx).value;
+    const qty = parseInt(document.getElementById('ci-qty-' + idx).value) || 1;
+    const unitPrice = parseFloat(document.getElementById('ci-price-' + idx).value) || 0;
+    if (name || unitPrice) items.push({ id: uid(), type, name, qty, unitPrice });
+  });
+  return items;
+}
+
+function updateComboPreview() {
+  const items = getComboItemsFromForm();
+  const partsTotal = items.reduce((s, i) => s + (i.qty * i.unitPrice), 0);
+  const ship = parseFloat(document.getElementById('combo-shipping').value) || 0;
+  const prot = parseFloat(document.getElementById('combo-protection').value) || 0;
+  const other = parseFloat(document.getElementById('combo-other').value) || 0;
+  const total = partsTotal + ship + prot + other;
+  document.getElementById('combo-total-preview').textContent = kr(total);
+  const parts = [];
+  if (partsTotal) parts.push(kr(partsTotal) + ' komponenter');
+  if (ship) parts.push(kr(ship) + ' frakt');
+  if (prot) parts.push(kr(prot) + ' skydd');
+  if (other) parts.push(kr(other) + ' övrigt');
+  document.getElementById('combo-breakdown').textContent = parts.join(' + ') || '';
+}
+
+function saveCombo() {
+  const name = document.getElementById('combo-name').value.trim();
+  if (!name) { toast('Fyll i paketnamn', 'error'); return; }
+  const items = getComboItemsFromForm().filter(i => i.name || i.unitPrice > 0);
+  if (items.length === 0) { toast('Lägg till minst en komponent', 'error'); return; }
+  const ship = parseFloat(document.getElementById('combo-shipping').value) || 0;
+  const prot = parseFloat(document.getElementById('combo-protection').value) || 0;
+  const other = parseFloat(document.getElementById('combo-other').value) || 0;
+  const partsTotal = items.reduce((s, i) => s + (i.qty * i.unitPrice), 0);
+  const totalCost = partsTotal + ship + prot + other;
+
+  const editId = document.getElementById('combo-id').value;
+  if (editId) {
+    const c = state.combos.find(x => x.id === editId);
+    if (!c) return;
+    c.name = name; c.items = items; c.shipping = ship; c.protection = prot;
+    c.otherCost = other; c.totalCost = totalCost;
+    c.notes = document.getElementById('combo-notes').value.trim();
+    c.date = document.getElementById('combo-date').value;
+    addEvent('📦', `<strong>${state.currentUser}</strong> redigerade kombo <strong>${name}</strong>`, state.currentUser);
+    toast('Kombo uppdaterad');
+  } else {
+    const nc = {
+      id: uid(), name, items, shipping: ship, protection: prot, otherCost: other,
+      totalCost, notes: document.getElementById('combo-notes').value.trim(),
+      date: document.getElementById('combo-date').value || today(),
+      status: 'lager', buildId: null, addedBy: state.currentUser, addedAt: new Date().toISOString()
+    };
+    state.combos.push(nc);
+    addEvent('📦', `<strong>${state.currentUser}</strong> skapade kombo <strong>${name}</strong> (${kr(totalCost)})`, state.currentUser);
+    toast('Kombo skapad!');
+  }
+  save(); closeModal('combo-modal'); renderLager(); updateBadges();
+}
+
+function deleteCombo(id) {
+  const c = state.combos.find(x => x.id === id); if (!c) return;
+  confirm2('Radera kombo', `Vill du radera paketet "${c.name}"?`, () => {
+    state.combos = state.combos.filter(x => x.id !== id);
+    save(); renderLager(); renderBuildDetail(currentBuildId); updateBadges();
+    toast('Kombo raderad');
+  });
+}
+
+function openComboDetail(id) {
+  const c = state.combos.find(x => x.id === id); if (!c) return;
+  document.getElementById('combo-detail-name').textContent = '📦 ' + c.name;
+  document.getElementById('combo-detail-total').textContent = kr(c.totalCost);
+  document.getElementById('combo-detail-notes').textContent = c.notes || '';
+
+  const itemsHtml = (c.items || []).map(i => `
+    <div class="combo-detail-item">
+      <span style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:14px">${typeIcon(i.type)}</span>
+        <span>
+          <span style="font-weight:600">${i.name||'–'}</span>
+          <span style="font-size:11px;color:var(--text-dim);margin-left:5px">${i.type}</span>
+        </span>
+      </span>
+      <span style="display:flex;align-items:center;gap:14px">
+        <span style="color:var(--text-dim);font-size:12px">x${i.qty}</span>
+        <span style="font-weight:600;min-width:70px;text-align:right">${kr(i.qty * i.unitPrice)}</span>
+      </span>
+    </div>`).join('');
+  document.getElementById('combo-detail-items').innerHTML = itemsHtml || '<p style="color:var(--text-dim);font-size:13px">Inga komponenter</p>';
+
+  const footer = document.getElementById('combo-detail-footer');
+  const editBtns = c.status === 'lager' ? `
+    <button class="btn btn-secondary btn-sm" onclick="closeModal('combo-detail-modal');openComboModal('${id}')">✏️ Redigera</button>
+    <button class="btn btn-success btn-sm" onclick="closeModal('combo-detail-modal');openSellPartModal('combo:${id}')">💸 Sälj</button>
+    <button class="btn btn-danger btn-sm" onclick="closeModal('combo-detail-modal');deleteCombo('${id}')">🗑️ Radera</button>` : '';
+  footer.innerHTML = `${editBtns}<button class="btn btn-secondary" onclick="closeModal('combo-detail-modal')">Stäng</button>`;
+  openModal('combo-detail-modal');
+}
+
+function openAssignCombo(buildId) {
+  const lagerkombos = state.combos.filter(c => c.status === 'lager');
+  document.getElementById('assign-slot-label').textContent = 'kombo att lägga till';
+  const list = document.getElementById('assign-parts-list');
+  const empty = document.getElementById('assign-empty');
+  if (lagerkombos.length === 0) {
+    list.innerHTML = ''; list.style.display = 'none'; empty.style.display = '';
+    document.getElementById('assign-empty-text').textContent = 'Inga kombos i lagret';
+    empty.querySelector('button').onclick = () => { closeModal('assign-modal'); openComboModal(); };
+  } else {
+    empty.style.display = 'none'; list.style.display = '';
+    list.innerHTML = lagerkombos.map(c => `
+      <div class="build-slot combo-slot" onclick="assignComboToBuild('${c.id}','${buildId}')">
+        <span class="slot-icon">📦</span>
+        <span class="slot-name" style="font-weight:600">${c.name}</span>
+        <span class="slot-cost">${kr(c.totalCost)}</span>
+      </div>`).join('');
+  }
+  openModal('assign-modal');
+}
+
+function assignComboToBuild(comboId, buildId) {
+  const c = state.combos.find(x => x.id === comboId);
+  const b = state.builds.find(x => x.id === buildId);
+  if (!c || !b) return;
+  c.status = 'build'; c.buildId = buildId;
+  addEvent('📦', `<strong>${state.currentUser}</strong> la till kombo <strong>${c.name}</strong> i ${b.name}`, state.currentUser);
+  save(); closeModal('assign-modal'); renderBuildDetail(buildId); updateBadges();
+  toast(`${c.name} tillagd i ${b.name}`);
+}
+
+function removeComboFromBuild(comboId) {
+  const c = state.combos.find(x => x.id === comboId); if (!c) return;
+  c.status = 'lager'; c.buildId = null;
+  addEvent('📦', `<strong>${state.currentUser}</strong> tog bort kombo <strong>${c.name}</strong> från bygget`, state.currentUser);
+  save(); renderBuildDetail(currentBuildId); updateBadges();
+  toast(`${c.name} tillbaka i lagret`);
+}
+
+// =============================================
+// SELL PART from lager
+// =============================================
+function openSellPartModal(id) {
+  const p=state.parts.find(x=>x.id===id);if(!p)return;
+  document.getElementById('sp-part-id').value=id;
+  document.getElementById('sp-part-name').textContent=p.name;
+  document.getElementById('sp-sell-price').value='';
+  document.getElementById('sp-sell-date').value=today();
+  document.getElementById('sp-platform').value='';
+  document.getElementById('sp-shipping').value='';
+  document.getElementById('sp-fee').value='';
+  document.getElementById('sp-notes').value='';
+  updateSpPreview();openModal('sell-part-modal');
+}
+
+function updateSpPreview() {
+  const rawId=document.getElementById('sp-part-id').value;
+  let buyCost=0;
+  if(rawId.startsWith('combo:')) {
+    const c=state.combos.find(x=>x.id===rawId.replace('combo:',''));
+    buyCost=c?c.totalCost:0;
+  } else {
+    const p=state.parts.find(x=>x.id===rawId);
+    if(!p)return;
+    buyCost=p.totalCost;
+  }
+  const sell=parseFloat(document.getElementById('sp-sell-price').value)||0;
+  const ship=parseFloat(document.getElementById('sp-shipping').value)||0;
+  const fee=parseFloat(document.getElementById('sp-fee').value)||0;
+  const profit=sell-buyCost-ship-fee;
+  const pct=buyCost>0?((profit/buyCost)*100).toFixed(1):'0.0';
+  const el=document.getElementById('sp-profit-preview');
+  el.textContent=kr(profit)+' ('+pct+'%)';
+  el.style.color=profit>=0?'var(--green)':'var(--red)';
+  document.getElementById('sp-breakdown').textContent=`Kostnad: ${kr(buyCost)} · Avgifter: ${kr(ship+fee)}`;
+}
+
+function completeSellPart() {
+  const rawId=document.getElementById('sp-part-id').value;
+  const sell=parseFloat(document.getElementById('sp-sell-price').value)||0;
+  if(!sell){toast('Fyll i säljpris','error');return;}
+  const date=document.getElementById('sp-sell-date').value;
+  if(!date){toast('Fyll i datum','error');return;}
+  const ship=parseFloat(document.getElementById('sp-shipping').value)||0;
+  const fee=parseFloat(document.getElementById('sp-fee').value)||0;
+  const platform=document.getElementById('sp-platform').value;
+
+  if(rawId.startsWith('combo:')) {
+    const comboId=rawId.replace('combo:','');
+    const c=state.combos.find(x=>x.id===comboId);if(!c)return;
+    const profit=sell-c.totalCost-ship-fee;
+    const pct=c.totalCost>0?Math.round((profit/c.totalCost)*100):0;
+    state.partSales.push({
+      id:uid(),partId:comboId,partName:c.name,partType:'Kombo',
+      buyCost:c.totalCost,sellPrice:sell,sellDate:date,
+      platform,sellFee:fee,sellShipping:ship,
+      notes:document.getElementById('sp-notes').value.trim(),
+      profit,profitPct:pct,soldBy:state.currentUser
+    });
+    c.status='sold';
+    addEvent('📦',`<strong>${state.currentUser}</strong> sålde kombo <strong>${c.name}</strong> för <strong>${kr(sell)}</strong> (vinst: ${kr(profit)})`,state.currentUser);
+    rebuildCapitalHistory();
+    save();closeModal('sell-part-modal');
+    renderLager();renderSoldParts();updateBadges();
+    toast(`${c.name} såld! Vinst: ${kr(profit)}`);
+  } else {
+    const p=state.parts.find(x=>x.id===rawId);if(!p)return;
+    const profit=sell-p.totalCost-ship-fee;
+    const pct=p.totalCost>0?Math.round((profit/p.totalCost)*100):0;
+    state.partSales.push({
+      id:uid(),partId:rawId,partName:p.name,partType:p.type,
+      buyCost:p.totalCost,sellPrice:sell,sellDate:date,
+      platform,sellFee:fee,sellShipping:ship,
+      notes:document.getElementById('sp-notes').value.trim(),
+      profit,profitPct:pct,soldBy:state.currentUser
+    });
+    p.status='sold';
+    addEvent('🔩',`<strong>${state.currentUser}</strong> sålde <strong>${p.name}</strong> för <strong>${kr(sell)}</strong> (vinst: ${kr(profit)})`,state.currentUser);
+    rebuildCapitalHistory();
+    save();closeModal('sell-part-modal');
+    renderLager();renderSoldParts();updateBadges();
+    toast(`${p.name} såld! Vinst: ${kr(profit)}`);
+  }
+}
+
+// =============================================
+// LAGER → BYGGE (from lager page)
+// =============================================
+function openAssignFromLager(partId) {
+  const p=state.parts.find(x=>x.id===partId);if(!p)return;
+  const activeBuilds=state.builds.filter(b=>b.status==='active');
+  document.getElementById('assign-slot-label').textContent='bygge för '+p.name;
+  const list=document.getElementById('assign-parts-list');
+  const empty=document.getElementById('assign-empty');
+  if(activeBuilds.length===0){list.innerHTML='';list.style.display='none';empty.style.display='';
+    document.getElementById('assign-empty-text').textContent='Inga aktiva byggen att flytta till';return;}
+  empty.style.display='none';list.style.display='';
+  list.innerHTML=activeBuilds.map(b=>{
+    const partCost2=state.parts.filter(x=>x.buildId===b.id).reduce((s,x)=>s+x.totalCost,0);
+    const comboCost2=(state.combos||[]).filter(c=>c.buildId===b.id).reduce((s,c)=>s+c.totalCost,0);
+    const cost=partCost2+comboCost2;
+    return `<div class="build-slot" onclick="assignPartToBuildDirect('${partId}','${b.id}')">
+      <span class="slot-icon">🖥️</span><span class="slot-name">${b.name}</span>
+      <span class="slot-cost">${kr(cost)}</span>
+    </div>`;
+  }).join('');
+  openModal('assign-modal');
+}
+
+function assignPartToBuildDirect(partId, buildId) {
+  const p=state.parts.find(x=>x.id===partId);
+  const b=state.builds.find(x=>x.id===buildId);
+  if(!p||!b)return;
+  p.status='build';p.buildId=buildId;
+  addEvent('🔧',`<strong>${state.currentUser}</strong> flyttade <strong>${p.name}</strong> till ${b.name}`,state.currentUser);
+  save();closeModal('assign-modal');renderLager();updateBadges();
+  toast(`${p.name} tillagd i ${b.name}`);
+}
+
+// =============================================
+// BUILDS
+// =============================================
+function setBuildTab(tab, btn) {
+  currentBuildTabStr=tab;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');renderBuilds();
+}
+
+function renderBuilds() {
+  document.getElementById('builds-list-view').style.display='';
+  document.getElementById('build-detail-view').style.display='none';
+  const builds=state.builds.filter(b=>currentBuildTabStr==='aktiva'?b.status==='active':b.status==='sold');
+  const grid=document.getElementById('builds-grid');
+  const empty=document.getElementById('builds-empty');
+  if(builds.length===0){grid.innerHTML='';empty.style.display='';return;}
+  empty.style.display='none';
+  grid.innerHTML=builds.map(b=>{
+    const parts=state.parts.filter(p=>p.buildId===b.id);
+    const comboCost=(state.combos||[]).filter(c=>c.buildId===b.id).reduce((s,c)=>s+c.totalCost,0);
+    const cost=parts.reduce((s,p)=>s+p.totalCost,0)+comboCost;
+    // Show up to 5 parts
+    const slotRows=parts.slice(0,5).map(p=>`
+      <div class="build-slot filled">
+        <span class="slot-icon">${typeIcon(p.type)}</span>
+        <span class="slot-type">${p.type}</span>
+        <span class="slot-name">${p.name}</span>
+        <span class="slot-cost">${kr(p.totalCost)}</span>
+      </div>`).join('');
+    const more=parts.length>5?`<div style="font-size:11px;color:var(--text-dim);padding:4px 10px">+${parts.length-5} fler</div>`:'';
+    const sold=b.status==='sold'?'<span class="badge badge-green" style="margin-left:6px">Såld</span>':'';
+    return `<div class="build-card">
+      <div class="build-card-header"><h3 onclick="openBuildDetail('${b.id}')">${b.name}${sold}</h3><span style="font-size:11px;color:var(--text-dim)">${parts.length} delar</span></div>
+      <div class="build-card-body"><div class="build-slots">${slotRows}${more}</div>
+        <div class="build-total"><span class="label">Total kostnad:</span><span class="amount">${kr(cost)}</span></div>
+      </div></div>`;
+  }).join('');
+}
+
+function openBuildDetail(id) {
+  currentBuildId=id;
+  const b=state.builds.find(x=>x.id===id);if(!b)return;
+  document.getElementById('builds-list-view').style.display='none';
+  document.getElementById('build-detail-view').style.display='';
+  document.getElementById('detail-build-name').textContent=b.name;
+  const parts=state.parts.filter(p=>p.buildId===id);
+  document.getElementById('detail-build-meta').textContent=`Skapad av ${b.createdBy} · ${formatDate(b.createdAt)} · ${parts.length} komponenter`;
+  document.getElementById('sell-btn').style.display=b.status==='sold'?'none':'';
+  renderBuildDetail(id);
+}
+
+function renderBuildDetail(id) {
+  const b=state.builds.find(x=>x.id===id);if(!b)return;
+  const parts=state.parts.filter(p=>p.buildId===id);
+  const cost=parts.reduce((s,p)=>s+p.totalCost,0);
+  document.getElementById('detail-total').textContent=kr(cost);
+  document.getElementById('detail-part-count').textContent=parts.length+' komponenter';
+
+  // Group by type to show multiples correctly
+  const byType={};
+  parts.forEach(p=>{
+    if(!byType[p.type]) byType[p.type]=[];
+    byType[p.type].push(p);
+  });
+
+  const slotTypes=['CPU','GPU','Moderkort','RAM','SSD','HDD','Nätaggregat','Chassi','CPU-kylare','Fläktar','Övrigt'];
+  let html='';
+
+  slotTypes.forEach(t=>{
+    const typeParts=byType[t]||[];
+    if(typeParts.length>0) {
+      typeParts.forEach((p,i)=>{
+        const label=typeParts.length>1?`${t} ${i+1}`:t;
+        const removeBtn=b.status==='active'?`<span class="slot-remove" onclick="removePartFromBuild('${p.id}');event.stopPropagation()" title="Ta bort">✕</span>`:'';
+        html+=`<div class="build-slot filled" title="${p.notes?p.notes+' · ':''}Klicka för att redigera pris" style="cursor:pointer" onclick="openEditPartModal('${p.id}')">
+          <span class="slot-icon">${typeIcon(t)}</span>
+          <span class="slot-type">${label}</span>
+          <span class="slot-name">${p.name}${p.brand?' – '+p.brand:''}</span>
+          <span class="slot-cost">${kr(p.totalCost)}</span>
+          ${removeBtn}
+        </div>`;
+      });
+    }
+    // Add button for empty slot or additional slot
+    if(b.status==='active') {
+      const label=typeParts.length===0?`+ ${t}`:typeParts.length>0?`+ Ytterligare ${t}`:'';
+      if(label) html+=`<button class="add-slot-btn" onclick="openAssignSlot('${id}','${t}')"><span>${typeIcon(t)}</span>${label}</button>`;
+    } else if(typeParts.length===0) {
+      html+=`<div class="build-slot"><span class="slot-icon" style="opacity:.3">${typeIcon(t)}</span><span class="slot-type" style="color:var(--muted)">${t}</span><span class="slot-name" style="color:var(--muted)">Tomt</span></div>`;
+    }
+  });
+
+  // Add combos assigned to this build
+  const buildCombos=(state.combos||[]).filter(c=>c.buildId===id);
+  if(buildCombos.length>0||b.status==='active') {
+    if(buildCombos.length>0) {
+      html+=`<div style="font-size:11px;font-weight:600;color:var(--yellow);text-transform:uppercase;letter-spacing:.07em;margin:10px 0 5px;padding:0 2px">📦 Komponentpaket</div>`;
+      buildCombos.forEach(c=>{
+        const removeBtn=b.status==='active'?`<span class="slot-remove" onclick="removeComboFromBuild('${c.id}');event.stopPropagation()" title="Ta bort">✕</span>`:'';
+        html+=`<div class="build-slot combo-slot" onclick="openComboDetail('${c.id}')" title="${c.notes||''}">
+          <span class="slot-icon">📦</span>
+          <span class="slot-type" style="color:var(--yellow)">Kombo</span>
+          <span class="slot-name">${c.name} <span style="font-size:10px;color:var(--text-dim)">(${(c.items||[]).length} delar)</span></span>
+          <span class="slot-cost">${kr(c.totalCost)}</span>
+          ${removeBtn}
+        </div>`;
+      });
+    }
+    if(b.status==='active') {
+      html+=`<button class="add-slot-btn" style="border-color:var(--yellow);color:var(--yellow)" onclick="openAssignCombo('${id}')"><span>📦</span>+ Lägg till kombo</button>`;
+    }
+  }
+
+  document.getElementById('detail-slots').innerHTML=html;
+
+  // Recalc total including combos
+  const comboCost=(state.combos||[]).filter(c=>c.buildId===id).reduce((s,c)=>s+c.totalCost,0);
+  document.getElementById('detail-total').textContent=kr(cost+comboCost);
+  document.getElementById('detail-part-count').textContent=parts.length+' komponenter'+(buildCombos.length>0?` + ${buildCombos.length} kombo`:'');
+
+  // Info panel
+  const sale=state.sales.find(s=>s.buildId===id);
+  document.getElementById('detail-info').innerHTML=`<div style="display:flex;flex-direction:column;gap:10px;font-size:13px">
+    <div style="display:flex;justify-content:space-between"><span style="color:var(--text-dim)">Status</span><span class="badge ${b.status==='active'?'badge-blue':'badge-green'}">${b.status==='active'?'Aktiv':'Såld'}</span></div>
+    <div style="display:flex;justify-content:space-between"><span style="color:var(--text-dim)">Skapad av</span><span>${b.createdBy}</span></div>
+    <div style="display:flex;justify-content:space-between"><span style="color:var(--text-dim)">Total kostnad</span><span style="font-weight:700;color:var(--accent)">${kr(cost+comboCost)}</span></div>
+    ${sale?`<div style="display:flex;justify-content:space-between"><span style="color:var(--text-dim)">Såldes för</span><span style="font-weight:700;color:var(--green)">${kr(sale.sellPrice)}</span></div>
+    <div style="display:flex;justify-content:space-between"><span style="color:var(--text-dim)">Vinst</span><span class="${sale.profit>=0?'profit-pos':'profit-neg'}">${kr(sale.profit)} (${sale.profitPct}%)</span></div>
+    <button class="btn btn-secondary btn-sm" onclick="openEditSaleModal('${sale.id}')">✏️ Redigera priser &amp; försäljning</button>`:''}
+    ${b.notes?`<div style="margin-top:4px;padding:10px;background:var(--bg3);border-radius:7px;color:var(--text-dim);font-size:12px">${b.notes}</div>`:''}
+  </div>`;
+}
+
+function closeBuildDetail() {
+  currentBuildId=null;
+  document.getElementById('builds-list-view').style.display='';
+  document.getElementById('build-detail-view').style.display='none';
+}
+
+function openAssignSlot(buildId, slotType) {
+  assignBuildId=buildId;assignSlotType=slotType;
+  const b=state.builds.find(x=>x.id===buildId);if(!b)return;
+  const available=state.parts.filter(p=>p.status==='lager'&&p.type===slotType);
+  document.getElementById('assign-slot-label').textContent=slotType+' till '+b.name;
+  const list=document.getElementById('assign-parts-list');
+  const empty=document.getElementById('assign-empty');
+  if(available.length===0){list.innerHTML='';list.style.display='none';empty.style.display='';
+    document.getElementById('assign-empty-text').textContent=`Inga ${slotType} i lagret`;return;}
+  empty.style.display='none';list.style.display='';
+  list.innerHTML=available.map(p=>`<div class="build-slot" onclick="assignSlotPart('${buildId}','${p.id}')">
+    <span class="slot-icon">${typeIcon(p.type)}</span>
+    <div style="flex:1;min-width:0"><div style="font-weight:600;font-size:13px">${p.name}</div>
+    <div style="font-size:11px;color:var(--text-dim)">${p.brand||''} · <span class="${skickClass(p.skick)}">${p.skick}</span></div></div>
+    <span style="font-weight:700;font-variant-numeric:tabular-nums">${kr(p.totalCost)}</span>
+  </div>`).join('');
+  openModal('assign-modal');
+}
+
+function assignSlotPart(buildId, partId) {
+  const p=state.parts.find(x=>x.id===partId);
+  const b=state.builds.find(x=>x.id===buildId);
+  if(!p||!b)return;
+  p.status='build';p.buildId=buildId;
+  addEvent('🔧',`<strong>${state.currentUser}</strong> lade till <strong>${p.name}</strong> i ${b.name}`,state.currentUser);
+  save();closeModal('assign-modal');
+  if(currentBuildId===buildId) renderBuildDetail(buildId);
+  updateBadges();toast(`${p.name} tillagd`);
+}
+
+function removePartFromBuild(partId) {
+  const p=state.parts.find(x=>x.id===partId);if(!p)return;
+  p.status='lager';p.buildId=null;
+  addEvent('↩️',`<strong>${state.currentUser}</strong> tog bort <strong>${p.name}</strong> från bygget`,state.currentUser);
+  save();if(currentBuildId) renderBuildDetail(currentBuildId);updateBadges();
+  toast(`${p.name} tillbaka i lagret`);
+}
+
+function openNewBuildModal(){document.getElementById('build-name-input').value='';document.getElementById('build-notes-input').value='';openModal('new-build-modal');}
+
+function createBuild() {
+  const name=document.getElementById('build-name-input').value.trim();
+  if(!name){toast('Fyll i ett namn','error');return;}
+  const b={id:uid(),name,notes:document.getElementById('build-notes-input').value.trim(),status:'active',createdBy:state.currentUser,createdAt:new Date().toISOString(),soldData:null};
+  state.builds.push(b);
+  addEvent('🖥️',`<strong>${state.currentUser}</strong> skapade bygget <strong>${name}</strong>`,state.currentUser);
+  save();closeModal('new-build-modal');renderBuilds();updateBadges();toast('Bygge skapat: '+name);
+}
+
+function openEditBuildModal() {
+  if(!currentBuildId)return;
+  const b=state.builds.find(x=>x.id===currentBuildId);if(!b)return;
+  document.getElementById('edit-build-name').value=b.name;
+  document.getElementById('edit-build-notes').value=b.notes||'';
+  openModal('edit-build-modal');
+}
+
+function saveBuildEdit() {
+  if(!currentBuildId)return;
+  const b=state.builds.find(x=>x.id===currentBuildId);if(!b)return;
+  const name=document.getElementById('edit-build-name').value.trim();
+  if(!name){toast('Fyll i ett namn','error');return;}
+  b.name=name;b.notes=document.getElementById('edit-build-notes').value.trim();
+  save();closeModal('edit-build-modal');document.getElementById('detail-build-name').textContent=name;
+  toast('Bygge uppdaterat');
+}
+
+function deleteBuildConfirm() {
+  if(!currentBuildId)return;
+  const b=state.builds.find(x=>x.id===currentBuildId);if(!b)return;
+  const parts=state.parts.filter(p=>p.buildId===currentBuildId);
+  confirm2('Radera bygge',`Radera "${b.name}"? ${parts.length} delar läggs tillbaka i lagret.`,()=>{
+    parts.forEach(p=>{p.status='lager';p.buildId=null;});
+    state.builds=state.builds.filter(x=>x.id!==currentBuildId);
+    save();closeBuildDetail();renderBuilds();updateBadges();toast('Bygge raderat');
+  });
+}
+
+// =============================================
+// SELL PC
+// =============================================
+function openSellModal() {
+  if(!currentBuildId)return;
+  const b=state.builds.find(x=>x.id===currentBuildId);if(!b)return;
+  document.getElementById('sell-build-name').textContent=b.name;
+  ['sell-price','sell-fee','sell-shipping'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('sell-date').value=today();
+  document.getElementById('sell-platform').value='';
+  document.getElementById('sell-notes').value='';
+  updateSellPreview();openModal('sell-modal');
+}
+
+function updateSellPreview() {
+  if(!currentBuildId)return;
+  const totalCost=buildCost(currentBuildId);
+  const sell=parseFloat(document.getElementById('sell-price').value)||0;
+  const fee=parseFloat(document.getElementById('sell-fee').value)||0;
+  const ship=parseFloat(document.getElementById('sell-shipping').value)||0;
+  const profit=sell-totalCost-fee-ship;
+  const pct=totalCost>0?((profit/totalCost)*100).toFixed(1):'0.0';
+  const el=document.getElementById('sell-profit-preview');
+  el.textContent=kr(profit)+' ('+pct+'%)';
+  el.style.color=profit>=0?'var(--green)':'var(--red)';
+  document.getElementById('sell-breakdown').textContent=`Kostnad: ${kr(totalCost)} · Avgifter: ${kr(fee+ship)}`;
+}
+
+function completeSale() {
+  if(!currentBuildId)return;
+  const b=state.builds.find(x=>x.id===currentBuildId);if(!b)return;
+  const sell=parseFloat(document.getElementById('sell-price').value)||0;
+  if(!sell){toast('Fyll i säljpris','error');return;}
+  const date=document.getElementById('sell-date').value;
+  if(!date){toast('Fyll i datum','error');return;}
+  const parts=state.parts.filter(p=>p.buildId===currentBuildId);
+  const totalCost=buildCost(currentBuildId);
+  const fee=parseFloat(document.getElementById('sell-fee').value)||0;
+  const ship=parseFloat(document.getElementById('sell-shipping').value)||0;
+  const profit=sell-totalCost-fee-ship;
+  const pct=totalCost>0?Math.round((profit/totalCost)*100):0;
+
+  state.sales.push({id:uid(),buildId:currentBuildId,buildName:b.name,sellPrice:sell,sellDate:date,
+    platform:document.getElementById('sell-platform').value.trim(),
+    sellFee:fee,sellShipping:ship,notes:document.getElementById('sell-notes').value.trim(),
+    totalCost,profit,profitPct:pct,soldBy:state.currentUser});
+  b.status='sold';
+  parts.forEach(p=>p.status='sold');
+  (state.combos||[]).filter(c=>c.buildId===currentBuildId).forEach(c=>c.status='sold');
+  addEvent('💸',`<strong>${state.currentUser}</strong> sålde <strong>${b.name}</strong> för <strong>${kr(sell)}</strong> (vinst: ${kr(profit)})`,state.currentUser);
+  rebuildCapitalHistory();
+  save();closeModal('sell-modal');closeBuildDetail();renderBuilds();renderSales();updateBadges();
+  toast(`${b.name} såld! Vinst: ${kr(profit)}`);
+}
+
+// =============================================
+// SALES PAGE
+// =============================================
+function renderSales() {
+  const tbody=document.getElementById('sales-tbody');
+  const empty=document.getElementById('sales-empty');
+  if(state.sales.length===0){tbody.innerHTML='';empty.style.display='';return;}
+  empty.style.display='none';
+  tbody.innerHTML=[...state.sales].sort((a,b)=>(b.sellDate||'').localeCompare(a.sellDate||'')).map(s=>`<tr>
+    <td style="font-weight:600">${s.buildName}</td>
+    <td class="td-num" style="font-weight:600;color:var(--accent)">${kr(s.sellPrice)}</td>
+    <td class="td-num td-muted">${kr(s.totalCost)}</td>
+    <td class="td-num ${s.profit>=0?'profit-pos':'profit-neg'}">${kr(s.profit)}</td>
+    <td class="td-num ${s.profitPct>=0?'profit-pos':'profit-neg'}">${s.profitPct}%</td>
+    <td class="td-muted">${s.platform||'–'}</td>
+    <td class="td-muted">${formatDate(s.sellDate)}</td>
+    <td>${getUserTag(s.soldBy)}</td>
+    <td><button class="btn btn-secondary btn-xs" onclick="openEditSaleModal('${s.id}')" title="Redigera säljpris och inköpspriser">✏️ Redigera</button></td>
+  </tr>`).join('');
+}
+
+// Hjälpare: läs avgift/frakt (äldre redigerade poster sparade fel fältnamn)
+function saleFee(s){ return Number(s.sellingFee!=null?s.sellingFee:(s.sellFee!=null?s.sellFee:0))||0; }
+function saleShip(s){ return Number(s.shippingCost!=null?s.shippingCost:(s.sellShipping!=null?s.sellShipping:0))||0; }
+function salePartsFor(s){ return s&&s.buildId?state.parts.filter(p=>p.buildId===s.buildId):[]; }
+function saleCombosFor(s){ return s&&s.buildId?(state.combos||[]).filter(c=>c.buildId===s.buildId):[]; }
+function comboSum(list){ return list.reduce((a,c)=>a+(Number(c.totalCost)||0),0); }
+
+// Räkna om kostnad, vinst och % för en såld dator utifrån dess komponenter (+ kombopaket)
+function recalcSale(s) {
+  if(!s) return;
+  const parts=salePartsFor(s), combos=saleCombosFor(s);
+  if(parts.length||combos.length) s.totalCost=parts.reduce((a,p)=>a+(Number(p.totalCost)||0),0)+comboSum(combos);
+  const fee=saleFee(s), ship=saleShip(s);
+  s.sellFee=fee; s.sellShipping=ship;
+  delete s.sellingFee; delete s.shippingCost;
+  s.sellPrice=Number(s.sellPrice)||0;
+  s.totalCost=Number(s.totalCost)||0;
+  s.profit=s.sellPrice-s.totalCost-fee-ship;
+  s.profitPct=s.totalCost>0?Math.round((s.profit/s.totalCost)*100):0;
+}
+function recalcSaleForBuild(buildId) {
+  const s=state.sales.find(x=>x.buildId===buildId);
+  if(!s) return false;
+  recalcSale(s); return true;
+}
+
+function openEditSaleModal(id) {
+  const s = state.sales.find(x=>x.id===id);
+  if (!s) return;
+  document.getElementById('edit-sale-id').value = id;
+  document.getElementById('edit-sale-price').value = s.sellPrice;
+  document.getElementById('edit-sale-date').value = s.sellDate||'';
+  document.getElementById('edit-sale-platform').value = s.platform||'';
+  document.getElementById('edit-sale-fee').value = saleFee(s);
+  document.getElementById('edit-sale-shipping').value = saleShip(s);
+  document.getElementById('edit-sale-notes').value = s.notes||'';
+  document.getElementById('edit-sale-title').textContent = s.buildName;
+
+  const parts = salePartsFor(s);
+  const inp = (pid,key,val) => `<input class="form-input" id="esp-${key}-${pid}" type="number" min="0" step="1" value="${Number(val)||0}" oninput="updateEditSalePreview()" style="padding:6px 8px;font-size:12px;text-align:right">`;
+  let html='';
+  if (parts.length) {
+    html = `<div style="display:grid;grid-template-columns:minmax(120px,1.6fr) repeat(4,minmax(60px,1fr)) minmax(70px,auto);gap:6px;align-items:center;font-size:12px">
+      <div style="color:var(--text-dim)">Komponent</div><div style="color:var(--text-dim);text-align:right">Inköp</div><div style="color:var(--text-dim);text-align:right">Frakt</div><div style="color:var(--text-dim);text-align:right">Skydd</div><div style="color:var(--text-dim);text-align:right">Övrigt</div><div style="color:var(--text-dim);text-align:right">Summa</div>
+      ${parts.map(p=>`<div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${p.name}"><span>${typeIcon(p.type)}</span> <strong>${p.name}</strong><div style="font-size:10px;color:var(--text-dim)">${p.type}</div></div>
+        ${inp(p.id,'price',p.price)}${inp(p.id,'ship',p.shipping)}${inp(p.id,'prot',p.protection)}${inp(p.id,'other',p.otherCost)}
+        <div id="esp-total-${p.id}" style="text-align:right;font-weight:600">${kr(p.totalCost)}</div>`).join('')}
+    </div>`;
+  }
+  const combos=saleCombosFor(s);
+  if (combos.length) {
+    html = (html||'') + `<div style="font-size:12px;margin-top:8px;display:flex;flex-direction:column;gap:4px">${combos.map(c=>`<div style="display:flex;justify-content:space-between;color:var(--yellow)"><span>📦 ${c.name} <span style="font-size:10px;color:var(--text-dim)">(kombopaket, redigeras i Lager → kombo)</span></span><strong>${kr(c.totalCost)}</strong></div>`).join('')}</div>`;
+  }
+  if (!parts.length && !combos.length) {
+    html = `<div style="font-size:12px;color:var(--text-dim);margin-bottom:6px">Inga komponenter kopplade till den här datorn. Ange total inköpskostnad manuellt:</div>
+      <input class="form-input" id="edit-sale-cost" type="number" min="0" step="1" value="${Number(s.totalCost)||0}" oninput="updateEditSalePreview()">`;
+  }
+  document.getElementById('edit-sale-parts').innerHTML = html;
+  updateEditSalePreview();
+  document.getElementById('edit-sale-modal').classList.add('open');
+}
+
+// Läs kostnaden från formuläret (komponentrader eller manuellt fält)
+function readEditSaleCost(s) {
+  const parts = salePartsFor(s);
+  const comboCost = comboSum(saleCombosFor(s));
+  if (!parts.length && !comboCost && document.getElementById('edit-sale-cost')) {
+    const el=document.getElementById('edit-sale-cost');
+    return {cost: el?(parseFloat(el.value)||0):(Number(s.totalCost)||0), parts: []};
+  }
+  const v = (pid,key) => { const el=document.getElementById(`esp-${key}-${pid}`); return el?(parseFloat(el.value)||0):0; };
+  const rows = parts.map(p=>{
+    const price=v(p.id,'price'), ship=v(p.id,'ship'), prot=v(p.id,'prot'), other=v(p.id,'other');
+    return {p, price, ship, prot, other, total: price+ship+prot+other};
+  });
+  return {cost: rows.reduce((a,r)=>a+r.total,0)+comboCost, parts: rows};
+}
+
+function updateEditSalePreview() {
+  const price = parseFloat(document.getElementById('edit-sale-price').value)||0;
+  const fee = parseFloat(document.getElementById('edit-sale-fee').value)||0;
+  const ship = parseFloat(document.getElementById('edit-sale-shipping').value)||0;
+  const id = document.getElementById('edit-sale-id').value;
+  const s = state.sales.find(x=>x.id===id);
+  if (!s) return;
+  const {cost, parts} = readEditSaleCost(s);
+  parts.forEach(r=>{ const el=document.getElementById('esp-total-'+r.p.id); if(el) el.textContent=kr(r.total); });
+  const profit = price - cost - fee - ship;
+  const pct = cost>0?Math.round(profit/cost*100):0;
+  const pEl = document.getElementById('edit-sale-profit-preview');
+  pEl.textContent = kr(profit)+' ('+pct+'%)';
+  pEl.style.color = profit>=0?'var(--green)':'var(--red)';
+  const bEl = document.getElementById('edit-sale-breakdown');
+  if (bEl) bEl.textContent = `Säljpris ${kr(price)} − kostnad ${kr(cost)} − avgifter ${kr(fee+ship)}`;
+}
+
+function saveEditSale() {
+  const id = document.getElementById('edit-sale-id').value;
+  const s = state.sales.find(x=>x.id===id);
+  if (!s) return;
+  const priceRaw = document.getElementById('edit-sale-price').value;
+  if (priceRaw==='' || isNaN(parseFloat(priceRaw))) { toast('Fyll i säljpris','error'); return; }
+  const {cost, parts} = readEditSaleCost(s);
+  // Uppdatera komponenternas inköpspriser
+  let changedParts = 0;
+  parts.forEach(r=>{
+    const p=r.p;
+    if (p.price!==r.price || (p.shipping||0)!==r.ship || (p.protection||0)!==r.prot || (p.otherCost||0)!==r.other) {
+      p.price=r.price; p.shipping=r.ship; p.protection=r.prot; p.otherCost=r.other; p.totalCost=r.total;
+      changedParts++;
+    }
+  });
+  const oldPrice = s.sellPrice;
+  s.sellPrice = parseFloat(priceRaw)||0;
+  s.sellDate = document.getElementById('edit-sale-date').value||s.sellDate;
+  s.platform = document.getElementById('edit-sale-platform').value.trim();
+  s.sellFee = parseFloat(document.getElementById('edit-sale-fee').value)||0;
+  s.sellShipping = parseFloat(document.getElementById('edit-sale-shipping').value)||0;
+  delete s.sellingFee; delete s.shippingCost;
+  s.notes = document.getElementById('edit-sale-notes').value;
+  if (!parts.length && !saleCombosFor(s).length) s.totalCost = cost;
+  recalcSale(s);
+  const what = [];
+  if (oldPrice!==s.sellPrice) what.push(`säljpris ${kr(oldPrice)} → ${kr(s.sellPrice)}`);
+  if (changedParts) what.push(`${changedParts} inköpspris${changedParts>1?'er':''}`);
+  addEvent('✏️',`<strong>${state.currentUser}</strong> redigerade försäljningen av <strong>${s.buildName}</strong>${what.length?' ('+what.join(', ')+')':''} · vinst ${kr(s.profit)}`,state.currentUser);
+  rebuildCapitalHistory();
+  save();
+  closeModal('edit-sale-modal');
+  renderSales();
+  renderPage(getCurrentPage());
+  if (currentBuildId) renderBuildDetail(currentBuildId);
+  updateBadges();
+  toast('Försäljning uppdaterad · vinst '+kr(s.profit));
+}
+
+// =============================================
+// SOLD PARTS PAGE
+// =============================================
+function renderSoldParts() {
+  let sales=[...(state.partSales||[])];
+  const q=(document.getElementById('sp-search').value||'').toLowerCase();
+  const typ=document.getElementById('sp-type').value;
+  const sort=document.getElementById('sp-sort').value;
+  if(q) sales=sales.filter(s=>(s.partName+s.partType+s.platform).toLowerCase().includes(q));
+  if(typ) sales=sales.filter(s=>s.partType===typ);
+  if(sort==='vinst-desc') sales.sort((a,b)=>b.profit-a.profit);
+  else if(sort==='vinst') sales.sort((a,b)=>a.profit-b.profit);
+  else sales.sort((a,b)=>(b.sellDate||'').localeCompare(a.sellDate||''));
+
+  const tbody=document.getElementById('sp-tbody');
+  const empty=document.getElementById('sp-empty');
+  if(sales.length===0){tbody.innerHTML='';empty.style.display='';return;}
+  empty.style.display='none';
+  tbody.innerHTML=sales.map(s=>`<tr>
+    <td><span style="display:inline-flex;align-items:center;gap:5px">${typeIcon(s.partType)}<span style="font-size:11px;color:var(--text-dim)">${s.partType}</span></span></td>
+    <td style="font-weight:600">${s.partName}</td>
+    <td class="td-num td-muted">${kr(s.buyCost)}</td>
+    <td class="td-num" style="font-weight:600;color:var(--accent)">${kr(s.sellPrice)}</td>
+    <td class="td-num ${s.profit>=0?'profit-pos':'profit-neg'}">${kr(s.profit)}</td>
+    <td class="td-num ${s.profitPct>=0?'profit-pos':'profit-neg'}">${s.profitPct}%</td>
+    <td class="td-muted">${s.platform||'–'}</td>
+    <td class="td-muted">${formatDate(s.sellDate)}</td>
+    <td>${getUserTag(s.soldBy)}</td>
+  </tr>`).join('');
+}
+
+// =============================================
+// EKONOMI
+// =============================================
+function renderEkonomi() {
+  const lager=state.parts.filter(p=>p.status==='lager');
+  const inBuild=state.parts.filter(p=>p.status==='build');
+  const lagerCombos=(state.combos||[]).filter(c=>c.status==='lager');
+  const byggCombos=(state.combos||[]).filter(c=>c.status==='build');
+  const lagervärde=lager.reduce((s,p)=>s+p.totalCost,0)+lagerCombos.reduce((s,c)=>s+(c.totalCost||0),0);
+  const byggenVärde=inBuild.reduce((s,p)=>s+p.totalCost,0)+byggCombos.reduce((s,c)=>s+(c.totalCost||0),0);
+  const salesVinst=state.sales.reduce((s,s2)=>s+s2.profit,0);
+  const partsVinst=(state.partSales||[]).reduce((s,s2)=>s+s2.profit,0);
+  const totalVinst=salesVinst+partsVinst;
+  const totalIntäkt=state.sales.reduce((s,s2)=>s+s2.sellPrice,0);
+  const partsIntäkt=(state.partSales||[]).reduce((s,s2)=>s+s2.sellPrice,0);
+  const avg=state.sales.length>0?salesVinst/state.sales.length:0;
+
+  document.getElementById('ekon-stat-grid').innerHTML=[
+    {label:'Totalt investerat',value:kr(lagervärde+byggenVärde),sub:'Lager + byggen',cls:''},
+    {label:'Lagervärde',value:kr(lagervärde),sub:lager.length+' delar'+(lagerCombos.length?', '+lagerCombos.length+' kombo':''),cls:'accent'},
+    {label:'I aktiva byggen',value:kr(byggenVärde),sub:state.builds.filter(b=>b.status==='active').length+' byggen',cls:''},
+    {label:'Total vinst',value:kr(totalVinst),sub:'Datorer + delar',cls:totalVinst>=0?'green':'red'},
+    {label:'Totala intäkter',value:kr(totalIntäkt+partsIntäkt),sub:state.sales.length+' datorer, '+(state.partSales||[]).length+' delar',cls:''},
+    {label:'Snitt-vinst/dator',value:kr(avg),sub:'Per såld dator',cls:avg>=0?'green':'red'},
+  ].map(s=>`<div class="stat-card ${s.cls}"><div class="label">${s.label}</div><div class="value">${s.value}</div><div class="sub">${s.sub}</div></div>`).join('');
+
+  // Three sections
+  document.getElementById('stat-datorer').innerHTML=statRows([
+    ['Antal sålda',state.sales.length],['Totala intäkter',kr(totalIntäkt)],
+    ['Total vinst',kr(salesVinst),'var(--green)'],['Snitt vinst',kr(avg)],
+  ]);
+  document.getElementById('stat-delar').innerHTML=statRows([
+    ['Antal sålda',(state.partSales||[]).length],['Totala intäkter',kr(partsIntäkt)],
+    ['Total vinst',kr(partsVinst),'var(--green)'],
+  ]);
+  document.getElementById('stat-totalt').innerHTML=statRows([
+    ['Lagervärde',kr(lagervärde)],['I byggen',kr(byggenVärde)],
+    ['Totala intäkter',kr(totalIntäkt+partsIntäkt)],
+    ['Total vinst',kr(totalVinst),totalVinst>=0?'var(--green)':'var(--red)'],
+  ]);
+
+  // Time filters
+  const periods=['1M','3M','6M','1Å','5Å','Max'];
+  document.getElementById('capital-time-filter').innerHTML=periods.map(p=>`<button class="time-btn${capPeriod===p?' active':''}" onclick="setCapPeriod('${p}')">${p}</button>`).join('');
+  document.getElementById('sales-time-filter').innerHTML=periods.map(p=>`<button class="time-btn${salesPeriod===p?' active':''}" onclick="setSalesPeriod('${p}')">${p}</button>`).join('');
+
+  renderCapitalGraph();
+  renderSalesGraph();
+  renderSeason();
+}
+
+function statRows(rows) {
+  return '<div style="display:flex;flex-direction:column;gap:10px">'+rows.map(([l,v,c])=>
+    `<div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--text-dim)">${l}</span><span style="font-weight:700;${c?'color:'+c+';':''}font-variant-numeric:tabular-nums">${v}</span></div>`
+  ).join('')+'</div>';
+}
+
+function setCapPeriod(p) {
+  capPeriod=p;
+  document.querySelectorAll('#capital-time-filter .time-btn').forEach(b=>{b.classList.toggle('active',b.textContent===p);});
+  document.getElementById('cap-kr-btn').classList.toggle('active',capView==='kr');
+  document.getElementById('cap-pct-btn').classList.toggle('active',capView==='pct');
+  renderCapitalGraph();
+}
+function setSalesPeriod(p) {
+  salesPeriod=p;
+  document.querySelectorAll('#sales-time-filter .time-btn').forEach(b=>{b.classList.toggle('active',b.textContent===p);});
+  renderSalesGraph();
+}
+function setCapView(v) {
+  capView=v;
+  document.getElementById('cap-kr-btn').classList.toggle('active',v==='kr');
+  document.getElementById('cap-pct-btn').classList.toggle('active',v==='pct');
+  renderCapitalGraph();
+}
+
+function periodCutoff(period) {
+  const now=new Date();
+  const map={'1M':1,'3M':3,'6M':6,'1Å':12,'5Å':60};
+  if(!map[period]) return null;
+  const d=new Date(now);d.setMonth(d.getMonth()-map[period]);
+  return d.toISOString().split('T')[0];
+}
+
+function renderCapitalGraph() {
+  const history=[...(state.capitalHistory||[])];
+  const cut=periodCutoff(capPeriod);
+  const filtered=cut?history.filter(h=>h.date>=cut):history;
+  const noData=document.getElementById('capital-no-data');
+  const svgEl=document.getElementById('capital-svg');
+
+  if(filtered.length<2){
+    noData.style.display='';svgEl.style.display='none';
+    ['cap-current','cap-change','cap-high','cap-low'].forEach(id=>document.getElementById(id).textContent='–');
+    return;
+  }
+  noData.style.display='none';svgEl.style.display='';
+
+  const vals=filtered.map(h=>h.value);
+  const minV=Math.min(...vals), maxV=Math.max(...vals);
+  const range=maxV-minV||1;
+  const W=800,H=200,PX=40,PY=20;
+  const iW=W-PX*2,iH=H-PY*2;
+
+  const xs=filtered.map((_,i)=>PX+i/(filtered.length-1)*iW);
+  const ys=filtered.map(h=>PY+iH-(h.value-minV)/range*iH);
+
+  const start=filtered[0].value, end=filtered[filtered.length-1].value;
+  const change=end-start;
+  const changePct=start!==0?((change/Math.abs(start))*100):0;
+  const color=change>=0?'var(--green)':'var(--red)';
+
+  document.getElementById('cap-current').textContent=capView==='kr'?kr(end):(changePct>=0?'+':'')+changePct.toFixed(1)+'%';
+  const chEl=document.getElementById('cap-change');
+  chEl.textContent=(change>=0?'+':'')+kr(change)+' ('+(changePct>=0?'+':'')+changePct.toFixed(1)+'%)';
+  chEl.style.color=color;
+  document.getElementById('cap-high').textContent=kr(maxV);
+  document.getElementById('cap-low').textContent=kr(minV);
+
+  const pathD='M'+xs.map((x,i)=>`${x},${ys[i]}`).join('L');
+  const areaD=pathD+`L${xs[xs.length-1]},${PY+iH}L${xs[0]},${PY+iH}Z`;
+
+  const lineColor=change>=0?'#22c55e':'#ef4444';
+  const areaColor=change>=0?'rgba(34,197,94,.12)':'rgba(239,68,68,.12)';
+
+  // Grid lines
+  let grid='';
+  for(let i=0;i<=4;i++){
+    const y=PY+i/4*iH;
+    const v=maxV-(i/4*range);
+    grid+=`<line x1="${PX}" y1="${y}" x2="${W-PX}" y2="${y}" stroke="var(--border)" stroke-width="1"/>
+    <text x="${PX-5}" y="${y+4}" text-anchor="end" fill="var(--text-dim)" font-size="9">${kr(v)}</text>`;
+  }
+  // X labels
+  let xlabels='';
+  const step=Math.max(1,Math.floor(filtered.length/5));
+  filtered.forEach((h,i)=>{
+    if(i%step===0||i===filtered.length-1){
+      xlabels+=`<text x="${xs[i]}" y="${H-4}" text-anchor="middle" fill="var(--text-dim)" font-size="9">${h.date.slice(0,7)}</text>`;
+    }
+  });
+
+  svgEl.innerHTML=`<defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${lineColor}" stop-opacity=".3"/><stop offset="100%" stop-color="${lineColor}" stop-opacity="0"/></linearGradient></defs>
+  ${grid}${xlabels}
+  <path d="${areaD}" fill="url(#ag)"/>
+  <path d="${pathD}" fill="none" stroke="${lineColor}" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="${xs[xs.length-1]}" cy="${ys[ys.length-1]}" r="4" fill="${lineColor}"/>
+  <rect id="cap-hover-rect" x="0" y="0" width="${W}" height="${H}" fill="transparent" style="cursor:crosshair"/>`;
+
+  // Hover
+  const tooltip=document.getElementById('capital-tooltip');
+  const wrap=document.getElementById('capital-graph-wrap');
+  svgEl.querySelector('#cap-hover-rect').addEventListener('mousemove',e=>{
+    const rect=svgEl.getBoundingClientRect();
+    const mx=(e.clientX-rect.left)/rect.width*W;
+    let best=0,bestDist=Infinity;
+    xs.forEach((x,i)=>{const d=Math.abs(x-mx);if(d<bestDist){bestDist=d;best=i;}});
+    const h=filtered[best];
+    tooltip.style.display='block';
+    tooltip.innerHTML=`<strong>${h.value>=0?'+':''} ${kr(h.value)}</strong>${h.date}<br><span style="color:var(--text-dim);font-size:11px">${h.label||''}</span>`;
+    const tx=Math.min(e.clientX-wrap.getBoundingClientRect().left+10,wrap.offsetWidth-180);
+    tooltip.style.left=tx+'px';tooltip.style.top='10px';
+  });
+  svgEl.querySelector('#cap-hover-rect').addEventListener('mouseleave',()=>{tooltip.style.display='none';});
+}
+
+function renderSalesGraph() {
+  const cut=periodCutoff(salesPeriod);
+  const sales=cut?state.sales.filter(s=>s.sellDate>=cut):state.sales;
+  const noData=document.getElementById('sales-no-data');
+  const svgEl=document.getElementById('sales-svg');
+
+  if(sales.length===0){noData.style.display='';svgEl.style.display='none';return;}
+  noData.style.display='none';svgEl.style.display='';
+
+  // Group by month
+  const byMonth={};
+  sales.forEach(s=>{
+    const m=s.sellDate.slice(0,7);
+    if(!byMonth[m]) byMonth[m]={month:m,count:0,revenue:0,profit:0};
+    byMonth[m].count++;byMonth[m].revenue+=s.sellPrice;byMonth[m].profit+=s.profit;
+  });
+  const months=Object.values(byMonth).sort((a,b)=>a.month.localeCompare(b.month));
+  if(months.length===0){noData.style.display='';svgEl.style.display='none';return;}
+
+  const W=800,H=180,PX=50,PY=20;
+  const iW=W-PX*2,iH=H-PY*2-20;
+  const maxRev=Math.max(...months.map(m=>m.revenue));
+  const barW=Math.max(10,iW/months.length*0.6);
+
+  let bars='',labels='';
+  months.forEach((m,i)=>{
+    const x=PX+i/(months.length)*iW+iW/months.length/2-barW/2;
+    const bh=maxRev>0?m.revenue/maxRev*iH:0;
+    const ph=maxRev>0?m.profit/maxRev*iH:0;
+    const y=PY+iH-bh;
+    const py2=PY+iH-ph;
+    bars+=`<rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="3" fill="var(--accent)" opacity=".7"/>
+    <rect x="${x+(barW-barW*0.6)/2}" y="${py2}" width="${barW*0.6}" height="${ph}" rx="2" fill="var(--green)" opacity=".9"/>`;
+    labels+=`<text x="${x+barW/2}" y="${PY+iH+16}" text-anchor="middle" fill="var(--text-dim)" font-size="9">${m.month.slice(5)+'/'+(m.month.slice(2,4))}</text>
+    <text x="${x+barW/2}" y="${Math.max(y-3,PY+6)}" text-anchor="middle" fill="var(--text-dim)" font-size="8">${m.count}</text>`;
+  });
+
+  svgEl.innerHTML=`${bars}${labels}
+  <text x="${PX}" y="${PY-5}" fill="var(--text-dim)" font-size="9">■ Intäkt</text>
+  <text x="${PX+60}" y="${PY-5}" fill="var(--green)" font-size="9">■ Vinst</text>`;
+
+  const tooltip=document.getElementById('sales-tooltip');
+  const wrap=document.getElementById('sales-graph-wrap');
+  svgEl.addEventListener('mousemove',e=>{
+    const rect=svgEl.getBoundingClientRect();
+    const mx=(e.clientX-rect.left)/rect.width*W;
+    let best=null,bestDist=Infinity;
+    months.forEach((m,i)=>{
+      const cx=PX+i/months.length*iW+iW/months.length/2;
+      const d=Math.abs(cx-mx);if(d<bestDist){bestDist=d;best=m;}
+    });
+    if(best){
+      tooltip.style.display='block';
+      tooltip.innerHTML=`<strong>${best.month}</strong>${best.count} datorer<br>Intäkt: ${kr(best.revenue)}<br>Vinst: <span style="color:var(--green)">${kr(best.profit)}</span>`;
+      const tx=Math.min(e.clientX-wrap.getBoundingClientRect().left+10,wrap.offsetWidth-180);
+      tooltip.style.left=tx+'px';tooltip.style.top='10px';
+    }
+  });
+  svgEl.addEventListener('mouseleave',()=>{tooltip.style.display='none';});
+}
+
+function renderSeason() {
+  const aFrom=parseInt(document.getElementById('season-a-from').value);
+  const aTo=parseInt(document.getElementById('season-a-to').value);
+  const bFrom=parseInt(document.getElementById('season-b-from').value);
+  const bTo=parseInt(document.getElementById('season-b-to').value);
+
+  function inPeriod(dateStr, from, to) {
+    if(!dateStr) return false;
+    const m=parseInt(dateStr.slice(5,7));
+    if(from<=to) return m>=from&&m<=to;
+    return m>=from||m<=to; // wraps around year
+  }
+
+  const salesA=state.sales.filter(s=>inPeriod(s.sellDate,aFrom,aTo));
+  const salesB=state.sales.filter(s=>inPeriod(s.sellDate,bFrom,bTo));
+  const divResult=document.getElementById('season-result');
+
+  const months=['','Jan','Feb','Mar','Apr','Maj','Jun','Jul','Aug','Sep','Okt','Nov','Dec'];
+  const labelA=months[aFrom]+'–'+months[aTo];
+  const labelB=months[bFrom]+'–'+months[bTo];
+
+  function periodStats(sales){
+    return {count:sales.length,revenue:sales.reduce((s,x)=>s+x.sellPrice,0),profit:sales.reduce((s,x)=>s+x.profit,0),avg:sales.length?sales.reduce((s,x)=>s+x.profit,0)/sales.length:0};
+  }
+  const sA=periodStats(salesA), sB=periodStats(salesB);
+
+  if(salesA.length===0&&salesB.length===0){
+    divResult.innerHTML='<p style="color:var(--text-dim);font-size:13px">Inga försäljningsdata i de valda perioderna. Registrera fler försäljningar för att se jämförelse.</p>';return;
+  }
+
+  function diffStr(a,b){const d=b-a;return (d>=0?'<span style="color:var(--green)">+':'<span style="color:var(--red)">') + kr(Math.abs(d))+'</span>';}
+  function diffPct(a,b){if(a===0)return '–';const d=((b-a)/Math.abs(a)*100);return (d>=0?'<span style="color:var(--green)">+':'<span style="color:var(--red)">') + d.toFixed(1)+'%</span>';}
+
+  divResult.innerHTML=`<div style="overflow-x:auto"><table>
+    <thead><tr><th>Mätvärde</th><th>${labelA}</th><th>${labelB}</th><th>Skillnad</th></tr></thead>
+    <tbody>
+      <tr><td>Antal sålda datorer</td><td class="td-num">${sA.count}</td><td class="td-num">${sB.count}</td><td class="td-num">${sB.count-sA.count>=0?'+':''}${sB.count-sA.count}</td></tr>
+      <tr><td>Total omsättning</td><td class="td-num">${kr(sA.revenue)}</td><td class="td-num">${kr(sB.revenue)}</td><td class="td-num">${diffStr(sA.revenue,sB.revenue)}</td></tr>
+      <tr><td>Total vinst</td><td class="td-num ${sA.profit>=0?'profit-pos':'profit-neg'}">${kr(sA.profit)}</td><td class="td-num ${sB.profit>=0?'profit-pos':'profit-neg'}">${kr(sB.profit)}</td><td class="td-num">${diffStr(sA.profit,sB.profit)}</td></tr>
+      <tr><td>Genomsnittlig vinst</td><td class="td-num">${kr(sA.avg)}</td><td class="td-num">${kr(sB.avg)}</td><td class="td-num">${diffStr(sA.avg,sB.avg)}</td></tr>
+    </tbody>
+  </table></div>
+  ${(salesA.length<2||salesB.length<2)?'<p style="font-size:11px;color:var(--text-dim);margin-top:8px">⚠️ En eller båda perioder har få datapunkter. Jämförelsen är osäker.</p>':''}`;
+}
+
+// =============================================
+// SETTINGS
+// =============================================
+function renderSettings() {
+  const ul=document.getElementById('user-list');
+  ul.innerHTML=(state.users||[]).map(u=>`
+    <div class="user-list-item">
+      <div>${getUserTag(u)}</div>
+      <div class="user-name">${u}</div>
+      <div class="user-stats">${state.parts.filter(p=>p.addedBy===u).length} delar, ${state.sales.filter(s=>s.soldBy===u).length} sålda</div>
+      <button class="btn btn-secondary btn-xs" onclick="openAddUserModal('${u}')">✏️</button>
+      <button class="btn btn-danger btn-xs" onclick="deleteUser('${u}')">🗑️</button>
+    </div>`).join('');
+}
+
+// =============================================
+// EXPORT / IMPORT
+// =============================================
+function exportData() {
+  const json=JSON.stringify(state,null,2);
+  const blob=new Blob([json],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='pcflip-backup-'+today()+'.json';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+  toast('Data exporterad');
+}
+
+function importData(e) {
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const data=JSON.parse(ev.target.result);
+      if(!data.parts||!data.builds){toast('Ogiltig datafil','error');return;}
+      confirm2('Importera data','Nuvarande data ersätts. Fortsätt?',()=>{
+        state=Object.assign(state,data);
+        if(!state.users) state.users=['Alex','Sam'];
+        if(!state.partSales) state.partSales=[];
+        if(!state.capitalHistory) rebuildCapitalHistory();
+        save();populateUserSelect();renderPage(getCurrentPage());updateBadges();
+        toast('Data importerad');
+      });
+    }catch(err){toast('Fel vid import: '+err.message,'error');}
+  };
+  reader.readAsText(file);e.target.value='';
+}
+
+function resetDataConfirm() {
+  confirm2('Rensa all data','All data raderas permanent. Är du säker?',()=>{
+    const keepUser=state.currentUser, keepUsers=state.users&&state.users.length?state.users:['Alex','Sam'];
+    state={currentUser:keepUser,users:keepUsers,parts:[],builds:[],sales:[],partSales:[],events:[],capitalHistory:[],combos:[]};
+    save();populateUserSelect();renderPage(getCurrentPage());updateBadges();
+    toast('All data rensad');
+  });
+}
+
+// =============================================
+// INIT
+// =============================================
+// Tangentlyssna för Enter i login-formuläret
+document.addEventListener('DOMContentLoaded', () => {
+  ['login-username','login-password'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+  });
+});
+
+// Uppdatera login-status info
+(function() {
+  const infoEl = document.getElementById('login-sup-status');
+  if (infoEl) {
+    if (SUPABASE_CONFIGURED) {
+      infoEl.innerHTML = '<strong>✅ Supabase konfigurerat</strong>Logga in med ditt användarnamn och lösenord.';
+    }
+    // Om ej konfigurerat: behåll default-texten, lägg till lokal-läge knapp
+    if (!SUPABASE_CONFIGURED) {
+      infoEl.innerHTML += '<br><button class="login-btn" style="margin-top:10px" onclick="localLogin()">Fortsätt utan inloggning (lokalt)</button>';
+    }
+  }
+})();
+
+function localLogin() {
+  const username = document.getElementById('login-username').value.trim() || 'Alex';
+  state.currentUser = username;
+  load();
+  enterApp();
+}
+
+// Om Supabase ej konfigurerat — kör direkt lokalt utan att vänta
+if (!SUPABASE_CONFIGURED) {
+  load();
+  // Visa ändå login-skärmen (för användarnamnet)
+  // Men om localStorage redan har data och "auto-login" önskas, hoppa direkt
+  // Vi visar login-skärmen alltid för bättre UX
+} else if (sb) {
+  // Kontrollera om det redan finns en aktiv session
+  (async () => {
+    const { data: { session } } = await sb.auth.getSession();
+    if (session) {
+      sbSession = session;
+      // Extrahera användarnamn från email (remove @pcflip.local)
+      const email = session.user.email || '';
+      state.currentUser = email.replace('@pcflip.local', '') || 'Användare';
+      await loadWorkspace();
+      enterApp();
+    }
+    // Om ingen session — visa login-skärmen (den visas redan)
+  })();
+}
+</script>
+
+</body></html>
